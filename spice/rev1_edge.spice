@@ -1,0 +1,20 @@
+* Serially writable reciprocal 2-bit edge. Shift MSB first, then LSB.
+* Keep apply low while shifting. The two static flip-flops retain the code.
+.subckt rev1_edge ap an aqp aqn bp bn bqp bqn serial clk apply vk vdd vss
+Xlow serial clk lo vdd vss phase_dff
+Xhigh lo clk hi vdd vss phase_dff
+Xon lo vdd hi nz vdd vss phase_mux
+Xen vss nz apply en vdd vss phase_mux
+Xtail vss vk en bias vdd vss phase_mux
+* hi=0 selects +I. hi=1 selects -I for lo=0, quadrature for lo=1.
+Xap0 an aqn lo au vdd vss phase_mux
+Xan0 ap aqp lo av vdd vss phase_mux
+Xap1 ap au hi ax vdd vss phase_mux
+Xan1 an av hi ay vdd vss phase_mux
+Xbp0 bn bqp lo bu vdd vss phase_mux
+Xbn0 bp bqn lo bv vdd vss phase_mux
+Xbp1 bp bu hi bx vdd vss phase_mux
+Xbn1 bn bv hi by vdd vss phase_mux
+Xab ax ay bp bn bias vdd vss coupler_plus_1way
+Xba bx by ap an bias vdd vss coupler_plus_1way
+.ends rev1_edge

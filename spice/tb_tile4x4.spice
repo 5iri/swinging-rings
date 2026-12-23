@@ -1,0 +1,36 @@
+4x4 coupled oscillator tile, 16 data rings plus a master reference
+* run_tile4x4.py writes the PDK selection, array wiring and waveform save list.
+.include "models.spice"
+.include "cells.spice"
+Vdd vdd 0 1.8
+Vbias vb 0 0.72
+Vrefbias vref_bias 0 {ref_bias}
+Vrst rst 0 PWL(0 1.8 200n 1.8 201n 0)
+Brstb rstb 0 V=1.8-v(rst)
+* Enable coupling after the cue is released. Allow free relaxation before SHIL.
+Vcouple vk 0 PWL(0 0 201n 0 210n {vk_on})
+Venv env 0 PWL(0 0 500n 0 700n 1)
+Xref rip rin rqp rqn vref_bias 0 0 vdd 0 0 vdd 0 diff_ring_osc4
+Crp rip 0 16f
+Crn rin 0 16f
+.ic v(rip)=1.5 v(rin)=0.5 v(rqp)=1 v(rqn)=1
+Xbi rip rin refp refn vb vdd 0 diff_iso_buf
+Xbq rqp rqn refqp refqn vb vdd 0 diff_iso_buf
+Barr va 0 V=v(vb)-v(env)*(offset+amplitude*((v(refp)-v(refn))^2-(v(refqp)-v(refqn))^2))
+* Each location has both differential injection banks. Ideal static configuration
+* drives their tail gates. Code 0 disables both banks; code +/-1 enables one.
+.subckt tile_edge ap an bp bn vk vdd params: code=0
+Benp ep 0 V=(code > 0.5) ? v(vk) : 0
+Benn en 0 V=(code < -0.5) ? v(vk) : 0
+Xplus  ap an bp bn ep vdd 0 coupler_plus
+Xminus ap an bp bn en vdd 0 coupler_minus
+.ends tile_edge
+.include "array.spice"
+.tran 0.5n 1.8u uic
+.control
+run
+set wr_singlescale
+@WAVEFORM@
+quit
+.endc
+.end

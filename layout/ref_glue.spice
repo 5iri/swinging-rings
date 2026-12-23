@@ -1,0 +1,34 @@
+* Golden LVS reference schematics for Wave-5 glue cells (sky130A)
+
+.subckt clk_inv_cell in out vdd vss
+Xn out in vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp out in vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends clk_inv_cell
+
+.subckt shil_and3_cell a b c out vdd vss
+Xn0 nb a n1 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn1 n1 b n2 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn2 n2 c vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp0 nb a vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp1 nb b vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp2 nb c vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn3 out nb vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp3 out nb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends shil_and3_cell
+
+.subckt miso_mux_cell sel a b out vdd vss
+Xn_inv selb sel vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_inv selb sel vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_a0 na selb na_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_a1 na_m a vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_a0 na selb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_a1 na a vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_b0 nb sel nb_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_b1 nb_m b vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_b0 nb sel vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_b1 nb b vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_o0 out na no_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_o1 no_m nb vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_o0 out na vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_o1 out nb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends miso_mux_cell

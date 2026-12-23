@@ -1,0 +1,175 @@
+* kuramoto_tile4x4_core reference schematic (generated from King's-graph topology)
+.subckt mim_delay_cell inp inn outp outn vbias shil_in vdd vss
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xshilcap shil_in tail sky130_fd_pr__cap_mim_m3_1 w=2 l=6
+Xdp_l outn vdd outn vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdp_r outp vdd outp vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdn_l tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdn_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+.ends mim_delay_cell
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+Xrst_np ip rst  ref_qp vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pp ip rstb ref_qp vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+Xrst_nn in rst  ref_qn vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pn in rstb ref_qn vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+.ends rst_pi2_cell
+.subckt mim_ring_osc4 ip in qp qn vbias shil_in ref_qp ref_qn rst rstb vdd vss
+Xst1 ip   in   s1p  s1n  vbias shil_in vdd vss mim_delay_cell
+Xst2 s1p  s1n  qp   qn   vbias shil_in vdd vss mim_delay_cell
+Xst3 qp   qn   s3p  s3n  vbias shil_in vdd vss mim_delay_cell
+Xst4 s3p  s3n  in   ip   vbias shil_in vdd vss mim_delay_cell
+Xrst ip in ref_qp ref_qn rst rstb vdd vss rst_pi2_cell
+.ends mim_ring_osc4
+.subckt coupler_gm_1way ip_a in_a ip_b in_b vk_bias vss
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xtab tab vk_bias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xdc_l in_b vss in_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdc_r ip_b vss ip_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+.ends coupler_gm_1way
+.subckt tile_edge_cell ap an bp bn en_pos en_neg vk vss
+XplusAB ap an bp bn en_pos vss coupler_gm_1way
+XplusBA bp bn ap an en_pos vss coupler_gm_1way
+XminusAB an ap bp bn en_neg vss coupler_gm_1way
+XminusBA bn bp ap an en_neg vss coupler_gm_1way
+.ends tile_edge_cell
+.subckt dummy_load_cell p n vss
+XD0 p n n p vss vss coupler_gm_1way
+XD1 n p p n vss vss coupler_gm_1way
+.ends dummy_load_cell
+.subckt ps_boost in out vdd vss
+Xip mid in vdd vdd sky130_fd_pr__pfet_01v8 w=6 l=0.15
+Xin mid in vss vss sky130_fd_pr__nfet_01v8 w=3 l=0.15
+Xop out mid vdd vdd sky130_fd_pr__pfet_01v8 w=48 l=0.15
+Xon out mid vss vss sky130_fd_pr__nfet_01v8 w=24 l=0.15
+.ends ps_boost
+.subckt ps_quad_buf in out vdd vss
+X0 in out vdd vss ps_boost
+.ends ps_quad_buf
+.subckt kuramoto_tile4x4_core enp0 enp1 enp2 enp3 enp4 enp5 enp6 enp7 enp8 enp9 enp10 enp11 enp12 enp13 enp14 enp15 enp16 enp17 enp18 enp19 enp20 enp21 enp22 enp23 enp24 enp25 enp26 enp27 enp28 enp29 enp30 enp31 enp32 enp33 enp34 enp35 enp36 enp37 enp38 enp39 enp40 enp41 enn0 enn1 enn2 enn3 enn4 enn5 enn6 enn7 enn8 enn9 enn10 enn11 enn12 enn13 enn14 enn15 enn16 enn17 enn18 enn19 enn20 enn21 enn22 enn23 enn24 enn25 enn26 enn27 enn28 enn29 enn30 enn31 enn32 enn33 enn34 enn35 enn36 enn37 enn38 enn39 enn40 enn41 n0_p n0_n n1_p n1_n n2_p n2_n n3_p n3_n n4_p n4_n n5_p n5_n n6_p n6_n n7_p n7_n n8_p n8_n n9_p n9_n n10_p n10_n n11_p n11_n n12_p n12_n n13_p n13_n n14_p n14_n n15_p n15_n ref_ip ref_in ref_qp ref_qn shil_clk_in rst rstb vbias vref_bias vdd vss
+XR0 nip0 nin0 nqp0 nqn0 vbias shil_q0 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR1 nip1 nin1 nqp1 nqn1 vbias shil_q0 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR2 nip2 nin2 nqp2 nqn2 vbias shil_q1 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR3 nip3 nin3 nqp3 nqn3 vbias shil_q1 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR4 nip4 nin4 nqp4 nqn4 vbias shil_q0 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR5 nip5 nin5 nqp5 nqn5 vbias shil_q0 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR6 nip6 nin6 nqp6 nqn6 vbias shil_q1 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR7 nip7 nin7 nqp7 nqn7 vbias shil_q1 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR8 nip8 nin8 nqp8 nqn8 vbias shil_q2 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR9 nip9 nin9 nqp9 nqn9 vbias shil_q2 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR10 nip10 nin10 nqp10 nqn10 vbias shil_q3 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR11 nip11 nin11 nqp11 nqn11 vbias shil_q3 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR12 nip12 nin12 nqp12 nqn12 vbias shil_q2 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR13 nip13 nin13 nqp13 nqn13 vbias shil_q2 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR14 nip14 nin14 nqp14 nqn14 vbias shil_q3 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR15 nip15 nin15 nqp15 nqn15 vbias shil_q3 ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XR_REF ref_ip ref_in ref_qp ref_qn vref_bias vss ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XE0 nip0 nin0 nip1 nin1 enp0 enn0 vss vss tile_edge_cell
+XE1 nip0 nin0 nip4 nin4 enp1 enn1 vss vss tile_edge_cell
+XE2 nip0 nin0 nip5 nin5 enp2 enn2 vss vss tile_edge_cell
+XE3 nip1 nin1 nip2 nin2 enp3 enn3 vss vss tile_edge_cell
+XE4 nip1 nin1 nip4 nin4 enp4 enn4 vss vss tile_edge_cell
+XE5 nip1 nin1 nip5 nin5 enp5 enn5 vss vss tile_edge_cell
+XE6 nip1 nin1 nip6 nin6 enp6 enn6 vss vss tile_edge_cell
+XE7 nip2 nin2 nip3 nin3 enp7 enn7 vss vss tile_edge_cell
+XE8 nip2 nin2 nip5 nin5 enp8 enn8 vss vss tile_edge_cell
+XE9 nip2 nin2 nip6 nin6 enp9 enn9 vss vss tile_edge_cell
+XE10 nip2 nin2 nip7 nin7 enp10 enn10 vss vss tile_edge_cell
+XE11 nip3 nin3 nip6 nin6 enp11 enn11 vss vss tile_edge_cell
+XE12 nip3 nin3 nip7 nin7 enp12 enn12 vss vss tile_edge_cell
+XE13 nip4 nin4 nip5 nin5 enp13 enn13 vss vss tile_edge_cell
+XE14 nip4 nin4 nip8 nin8 enp14 enn14 vss vss tile_edge_cell
+XE15 nip4 nin4 nip9 nin9 enp15 enn15 vss vss tile_edge_cell
+XE16 nip5 nin5 nip6 nin6 enp16 enn16 vss vss tile_edge_cell
+XE17 nip5 nin5 nip8 nin8 enp17 enn17 vss vss tile_edge_cell
+XE18 nip5 nin5 nip9 nin9 enp18 enn18 vss vss tile_edge_cell
+XE19 nip5 nin5 nip10 nin10 enp19 enn19 vss vss tile_edge_cell
+XE20 nip6 nin6 nip7 nin7 enp20 enn20 vss vss tile_edge_cell
+XE21 nip6 nin6 nip9 nin9 enp21 enn21 vss vss tile_edge_cell
+XE22 nip6 nin6 nip10 nin10 enp22 enn22 vss vss tile_edge_cell
+XE23 nip6 nin6 nip11 nin11 enp23 enn23 vss vss tile_edge_cell
+XE24 nip7 nin7 nip10 nin10 enp24 enn24 vss vss tile_edge_cell
+XE25 nip7 nin7 nip11 nin11 enp25 enn25 vss vss tile_edge_cell
+XE26 nip8 nin8 nip9 nin9 enp26 enn26 vss vss tile_edge_cell
+XE27 nip8 nin8 nip12 nin12 enp27 enn27 vss vss tile_edge_cell
+XE28 nip8 nin8 nip13 nin13 enp28 enn28 vss vss tile_edge_cell
+XE29 nip9 nin9 nip10 nin10 enp29 enn29 vss vss tile_edge_cell
+XE30 nip9 nin9 nip12 nin12 enp30 enn30 vss vss tile_edge_cell
+XE31 nip9 nin9 nip13 nin13 enp31 enn31 vss vss tile_edge_cell
+XE32 nip9 nin9 nip14 nin14 enp32 enn32 vss vss tile_edge_cell
+XE33 nip10 nin10 nip11 nin11 enp33 enn33 vss vss tile_edge_cell
+XE34 nip10 nin10 nip13 nin13 enp34 enn34 vss vss tile_edge_cell
+XE35 nip10 nin10 nip14 nin14 enp35 enn35 vss vss tile_edge_cell
+XE36 nip10 nin10 nip15 nin15 enp36 enn36 vss vss tile_edge_cell
+XE37 nip11 nin11 nip14 nin14 enp37 enn37 vss vss tile_edge_cell
+XE38 nip11 nin11 nip15 nin15 enp38 enn38 vss vss tile_edge_cell
+XE39 nip12 nin12 nip13 nin13 enp39 enn39 vss vss tile_edge_cell
+XE40 nip13 nin13 nip14 nin14 enp40 enn40 vss vss tile_edge_cell
+XE41 nip14 nin14 nip15 nin15 enp41 enn41 vss vss tile_edge_cell
+XD0_0 nip0 nin0 vss dummy_load_cell
+XD0_1 nip0 nin0 vss dummy_load_cell
+XD0_2 nip0 nin0 vss dummy_load_cell
+XD0_3 nip0 nin0 vss dummy_load_cell
+XD0_4 nip0 nin0 vss dummy_load_cell
+XD1_0 nip1 nin1 vss dummy_load_cell
+XD1_1 nip1 nin1 vss dummy_load_cell
+XD1_2 nip1 nin1 vss dummy_load_cell
+XD2_0 nip2 nin2 vss dummy_load_cell
+XD2_1 nip2 nin2 vss dummy_load_cell
+XD2_2 nip2 nin2 vss dummy_load_cell
+XD3_0 nip3 nin3 vss dummy_load_cell
+XD3_1 nip3 nin3 vss dummy_load_cell
+XD3_2 nip3 nin3 vss dummy_load_cell
+XD3_3 nip3 nin3 vss dummy_load_cell
+XD3_4 nip3 nin3 vss dummy_load_cell
+XD4_0 nip4 nin4 vss dummy_load_cell
+XD4_1 nip4 nin4 vss dummy_load_cell
+XD4_2 nip4 nin4 vss dummy_load_cell
+XD7_0 nip7 nin7 vss dummy_load_cell
+XD7_1 nip7 nin7 vss dummy_load_cell
+XD7_2 nip7 nin7 vss dummy_load_cell
+XD8_0 nip8 nin8 vss dummy_load_cell
+XD8_1 nip8 nin8 vss dummy_load_cell
+XD8_2 nip8 nin8 vss dummy_load_cell
+XD11_0 nip11 nin11 vss dummy_load_cell
+XD11_1 nip11 nin11 vss dummy_load_cell
+XD11_2 nip11 nin11 vss dummy_load_cell
+XD12_0 nip12 nin12 vss dummy_load_cell
+XD12_1 nip12 nin12 vss dummy_load_cell
+XD12_2 nip12 nin12 vss dummy_load_cell
+XD12_3 nip12 nin12 vss dummy_load_cell
+XD12_4 nip12 nin12 vss dummy_load_cell
+XD13_0 nip13 nin13 vss dummy_load_cell
+XD13_1 nip13 nin13 vss dummy_load_cell
+XD13_2 nip13 nin13 vss dummy_load_cell
+XD14_0 nip14 nin14 vss dummy_load_cell
+XD14_1 nip14 nin14 vss dummy_load_cell
+XD14_2 nip14 nin14 vss dummy_load_cell
+XD15_0 nip15 nin15 vss dummy_load_cell
+XD15_1 nip15 nin15 vss dummy_load_cell
+XD15_2 nip15 nin15 vss dummy_load_cell
+XD15_3 nip15 nin15 vss dummy_load_cell
+XD15_4 nip15 nin15 vss dummy_load_cell
+XDR0 ref_ip ref_in vss dummy_load_cell
+XDR1 ref_ip ref_in vss dummy_load_cell
+XDR2 ref_ip ref_in vss dummy_load_cell
+XDR3 ref_ip ref_in vss dummy_load_cell
+XDR4 ref_ip ref_in vss dummy_load_cell
+XDR5 ref_ip ref_in vss dummy_load_cell
+XDR6 ref_ip ref_in vss dummy_load_cell
+XDR7 ref_ip ref_in vss dummy_load_cell
+XQ0 shil_clk_in shil_q0 vdd vss ps_quad_buf
+XQ1 shil_clk_in shil_q1 vdd vss ps_quad_buf
+XQ2 shil_clk_in shil_q2 vdd vss ps_quad_buf
+XQ3 shil_clk_in shil_q3 vdd vss ps_quad_buf
+.ends kuramoto_tile4x4_core

@@ -1,0 +1,74 @@
+* Shared full-wave I/Q detector, PMOS current steering and NMOS mirror biases.
+* SKY130 device geometries are in microns (.option scale=1u).
+.subckt ps_gate a b en enb vdd vss
+Xn a en b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.15
+Xp a enb b vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.15
+.ends ps_gate
+
+.subckt ps_shil ip in qp qn enable vb va vdd vss params: rset=150k steer=1
+* Diode PMOS and series resistor generate a self-starting master gate bias.
+Rset pb vss {rset}
+Xmp pb pb vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=1
+* Matched reference and array baseline. The REF includes half of the steering
+* current; the two differential output devices share the full steering source.
+Xr vb pb vdd vdd sky130_fd_pr__pfet_01v8 w='2+steer' l=1
+Xa va pb vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=1
+Xsteer src pb vdd vdd sky130_fd_pr__pfet_01v8 w='2*steer' l=1
+Xia va gi src vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xqa dump gq src vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xdump dump dump vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xref vb vb vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xarr va va vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+* Common-source follower pairs detect the larger differential rail. The I-Q
+* difference has two excursions per REF cycle without an analog multiplier.
+Xip vdd ip di vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xin vdd in di vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xqp vdd qp dq vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xqn vdd qn dq vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdis di vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+Xdqs dq vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+Xenp enb enable vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xenn enb enable vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.15
+Xgi di gi enable enb vdd vss ps_gate
+Xgq dq gq enable enb vdd vss ps_gate
+Xquieti vb gi enb enable vdd vss ps_gate
+Xquietq vb gq enb enable vdd vss ps_gate
+.ends ps_shil
+
+* AC-only variant. All ring tail gates stay on the same reference bias. Each
+* stage receives charge through its own series metal-insulator-metal capacitor.
+* The series capacitor's net charge is zero over a periodic steady-state cycle.
+.subckt ps_acshil ip in qp qn en vb wave vdd vss
+Xres pb vss vss sky130_fd_pr__res_high_po_0p69 l=176
+Xmaster pb pb vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=1
+Xmirror vb pb vdd vdd sky130_fd_pr__pfet_01v8 w=3 l=1
+Xbias vb vb vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xip vdd ip di vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xin vdd in di vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xqp vdd qp dq vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xqn vdd qn dq vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdis di vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+Xdqs dq vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+* NMOS differential decision amplifier with PMOS mirror load.
+Xci mir di st vss sky130_fd_pr__nfet_01v8 w=3 l=0.5
+Xcq out dq st vss sky130_fd_pr__nfet_01v8 w=3 l=0.5
+Xct st vb vss vss sky130_fd_pr__nfet_01v8 w=1.6 l=0.8
+Xcm mir mir vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xco out mir vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+* NAND enable and tapered driver. Wave is held low while en is low.
+Xnp1 mid out vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15
+Xnp2 mid en vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15
+Xnn1 mid out stack vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xnn2 stack en vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xbp wave mid vdd vdd sky130_fd_pr__pfet_01v8 w=12 l=0.15
+Xbn wave mid vss vss sky130_fd_pr__nfet_01v8 w=6 l=0.15
+.ends ps_acshil
+
+* Optional non-inverting fan-out driver between the original CMOS output and
+* the parallel MIM plates. Both inverters draw from the DUT VDD meter.
+.subckt ps_boost in out vdd vss
+Xip mid in vdd vdd sky130_fd_pr__pfet_01v8 w=6 l=0.15
+Xin mid in vss vss sky130_fd_pr__nfet_01v8 w=3 l=0.15
+Xop out mid vdd vdd sky130_fd_pr__pfet_01v8 w=48 l=0.15
+Xon out mid vss vss sky130_fd_pr__nfet_01v8 w=24 l=0.15
+.ends ps_boost

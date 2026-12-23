@@ -1,0 +1,136 @@
+* Reference schematic netlist for Netgen LVS (mim_delay_cell with real MIM cap)
+.subckt mim_delay_cell inp inn outp outn vbias shil_in vdd vss
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xshilcap shil_in tail sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+Xdp_l outn vdd outn vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdp_r outp vdd outp vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdn_l tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdn_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+.ends mim_delay_cell
+
+.subckt mim_ring_osc4 ip in qp qn vbias shil_in ref_qp ref_qn rst rstb vdd vss
+Xst1 ip   in   s1p  s1n  vbias shil_in vdd vss mim_delay_cell
+Xst2 s1p  s1n  qp   qn   vbias shil_in vdd vss mim_delay_cell
+Xst3 qp   qn   s3p  s3n  vbias shil_in vdd vss mim_delay_cell
+Xst4 s3p  s3n  in   ip   vbias shil_in vdd vss mim_delay_cell
+Xrst ip in ref_qp ref_qn rst rstb vdd vss rst_pi2_cell
+.ends mim_ring_osc4
+
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+Xrst_np ip rst  ref_qp vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pp ip rstb ref_qp vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+Xrst_nn in rst  ref_qn vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pn in rstb ref_qn vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+.ends rst_pi2_cell
+
+* Reference schematic for Netgen LVS of tile_edge_cell_v2 + dummy_load_cell_v2
+* HIERARCHICAL (mirrors Wave-2 coupler-subcircuit structure that guides
+* netgen's symmetry resolution; layout stays flat, netgen flattens ref).
+* tile_edge_cell_v2: programmable reciprocal signed coupler, genuine analog
+* vk tail bias (0.72V) + stacked series en_pos/en_neg switches.
+
+.subckt tile_row_v2 g0 d0 g3 d3 vk en vss
+* one bidirectional bank: diff pair + tail (tg-biased) + stacked switch (en)
+* + analog mux: pass FET (en-gated, vk->tg) + bleed FET (vk-gated, tg->vss)
+* (netgen permutes S/D; pin order here is nominal)
+XF0 d0 g0 tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+XF3 d3 g3 tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+XT tab tg mid vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+XS mid en vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+XP vk en tg vss sky130_fd_pr__nfet_01v8 w=0.42 l=1.0
+XB tg vk vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=1.0
+.ends tile_row_v2
+
+.subckt tile_edge_cell_v2 ap an bp bn en_pos en_neg vk vss
+* Row 0: PlusAB (crossed ap->bn, an->bp), switch <- en_pos
+Xr0 ap bn an bp vk en_pos vss tile_row_v2
+* Row 1: PlusBA (crossed bp->an, bn->ap), switch <- en_pos
+Xr1 bn ap bp an vk en_pos vss tile_row_v2
+* Row 2: MinusAB (straight an->bn, ap->bp), switch <- en_neg
+Xr2 an bn ap bp vk en_neg vss tile_row_v2
+* Row 3: MinusBA (straight bn->an, bp->ap), switch <- en_neg
+Xr3 bn an bp ap vk en_neg vss tile_row_v2
+.ends tile_edge_cell_v2
+
+.subckt dummy_row_v2 gp dp gn dn vss
+* one diode pair + tail/switch stack (gates -> vss = AC ground)
+XF0 dp gp tab vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.5
+XF3 dn gn tab vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.5
+XT tab vss mid vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+XS mid vss vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+.ends dummy_row_v2
+
+.subckt dummy_load_cell_v2 p n vss
+* Rows 0,1: diodes p on F0, n on F3; rows 2,3: swapped
+Xd0 p p n n vss dummy_row_v2
+Xd1 p p n n vss dummy_row_v2
+Xd2 n n p p vss dummy_row_v2
+Xd3 n n p p vss dummy_row_v2
+.ends dummy_load_cell_v2
+
+* Golden LVS reference schematics for Wave-5 glue cells (sky130A)
+
+.subckt clk_inv_cell in out vdd vss
+Xn out in vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp out in vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends clk_inv_cell
+
+.subckt shil_and3_cell a b c out vdd vss
+Xn0 nb a n1 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn1 n1 b n2 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn2 n2 c vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp0 nb a vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp1 nb b vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp2 nb c vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn3 out nb vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp3 out nb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends shil_and3_cell
+
+.subckt miso_mux_cell sel a b out vdd vss
+Xn_inv selb sel vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_inv selb sel vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_a0 na selb na_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_a1 na_m a vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_a0 na selb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_a1 na a vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_b0 nb sel nb_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_b1 nb_m b vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_b0 nb sel vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_b1 nb b vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_o0 out na no_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_o1 no_m nb vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_o0 out na vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_o1 out nb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends miso_mux_cell
+
+* Reference schematic netlist for ps_quad_buf LVS
+
+.subckt ps_quad_buf in out vdd vss
+Xip mid in vdd vdd sky130_fd_pr__pfet_01v8 w=6 l=0.15
+Xin mid in vss vss sky130_fd_pr__nfet_01v8 w=3 l=0.15
+Xop out mid vdd vdd sky130_fd_pr__pfet_01v8 w=48 l=0.15
+Xon out mid vss vss sky130_fd_pr__nfet_01v8 w=24 l=0.15
+.ends ps_quad_buf
+* Golden hierarchical LVS reference for quad_tile_2x2
+.subckt quad_tile_2x2 vdd vss vbias vk shil_clk shil_en q_en rst rstb ref_qp ref_qn enp0 enn0 enp1 enn1 enp2 enn2 enp3 enn3 enp4 enn4 enp5 enn5 ip0 in0 ip1 in1 ip2 in2 ip3 in3 qp0 qn0 qp1 qn1 qp2 qn2 qp3 qn3
+X00 ip0 in0 qp0 qn0 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+X10 ip1 in1 qp1 qn1 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+X01 ip2 in2 qp2 qn2 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+X11 ip3 in3 qp3 qn3 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XE0 ip0 in0 ip1 in1 enp0 enn0 vk vss tile_edge_cell_v2
+XE1 ip1 in1 ip3 in3 enp1 enn1 vk vss tile_edge_cell_v2
+XE2 ip3 in3 ip2 in2 enp2 enn2 vk vss tile_edge_cell_v2
+XE3 ip2 in2 ip0 in0 enp3 enn3 vk vss tile_edge_cell_v2
+XE4 ip0 in0 ip3 in3 enp4 enn4 vk vss tile_edge_cell_v2
+XE5 ip1 in1 ip2 in2 enp5 enn5 vk vss tile_edge_cell_v2
+Xsg shil_clk shil_en q_en shil_gated vdd vss shil_and3_cell
+Xdrv shil_gated shil_quad vdd vss ps_quad_buf
+.ends quad_tile_2x2

@@ -1,0 +1,35 @@
+* Reference schematic for Netgen LVS of tile_edge_cell + dummy_load_cell
+* tile_edge_cell: programmable reciprocal signed coupler A<->B, code in {+1,0,-1}
+*   Plus  bank (A->B, B->A straight) tail gates driven directly by en_pos
+*   Minus bank (A->B, B->A swapped)  tail gates driven directly by en_neg
+*   code=+1: en_pos=1.8, en_neg=0 ; code=-1: en_pos=0, en_neg=1.8 ; code=0: both 0
+*   vk is a reserved unconnected probe island (documented NC).
+* Coupler core pin order matches Magic extraction: ip_a in_a ip_b in_b vk_bias vss
+
+.subckt coupler_gm_1way ip_a in_a ip_b in_b vk_bias vss
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xtab tab vk_bias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+* Tied-off outer dummy fingers (match v0.2 abutted layout)
+Xdc_l in_b vss in_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdc_r ip_b vss ip_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+.ends coupler_gm_1way
+
+.subckt tile_edge_cell ap an bp bn en_pos en_neg vk vss
+* Plus (sync) bidirectional bank, tails gated by en_pos
+XplusAB ap an bp bn en_pos vss coupler_gm_1way
+XplusBA bp bn ap an en_pos vss coupler_gm_1way
+* Minus (anti-sync) bidirectional bank, tails gated by en_neg
+XminusAB an ap bp bn en_neg vss coupler_gm_1way
+XminusBA bn bp ap an en_neg vss coupler_gm_1way
+.ends tile_edge_cell
+
+.subckt dummy_load_cell p n vss
+* Straight + swapped 1-way halves in parallel: per-rail 2 gates + 2 drains,
+* tails tied to vss (exact OFF-state match to one tile port, code=0)
+* Both halves diode-connected (gate=drain on same rail: uniform Vds=0 regime)
+XD0 p n n p vss vss coupler_gm_1way
+XD1 n p p n vss vss coupler_gm_1way
+.ends dummy_load_cell

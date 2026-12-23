@@ -1,0 +1,252 @@
+* NGSPICE file created from mim_ring_osc4_flat.ext - technology: sky130A
+
+.subckt mim_ring_osc4_flat ip in qp qn vbias shil_in ref_qp ref_qn rst rstb vdd vss
+X0 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=3.48 ps=35.6 w=0.6 l=0.8
+X1 ref_qp rst ip vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.25
+X2 a_7581_1230# Xst3.outp ip vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X3 Xst3.outp vdd Xst3.outp vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.696 ps=6.54 w=0.8 l=0.5
+X4 Xst3.outn qp a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X5 a_381_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X6 Xst1.outp Xst1.outn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X7 a_7581_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X8 qp Xst1.outn a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X9 vss vbias a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X10 vdd Xst1.outp Xst1.outn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X11 in Xst3.outn a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X12 a_7581_1230# Xst3.outp ip vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X13 a_2781_1230# Xst1.outn qp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X14 Xst3.outp Xst3.outn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X15 vdd Xst3.outn Xst3.outn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X16 a_7581_1230# Xst3.outn in vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X17 a_381_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X18 a_381_1230# ip Xst1.outn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X19 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0 ps=0 w=0.6 l=0.8
+X20 a_5181_1230# qp Xst3.outn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X21 qp vdd qp vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.696 ps=6.54 w=0.8 l=0.5
+X22 Xst1.outn vdd Xst1.outn vdd sky130_fd_pr__pfet_01v8 ad=0.232 pd=2.18 as=0.696 ps=6.54 w=0.8 l=0.5
+X23 Xst1.outp in a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X24 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0 ps=0 w=0.6 l=0.8
+X25 Xst3.outp qn a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X26 a_5181_1230# qp Xst3.outn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X27 a_381_1230# in Xst1.outp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X28 vdd qn qn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X29 vss vbias a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X30 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0 ps=0 w=0.6 l=0.8
+X31 Xst3.outn Xst3.outn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X32 a_2781_1230# Xst1.outp qn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X33 Xst1.outn ip a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X34 shil_in a_5181_1230# sky130_fd_pr__cap_mim_m3_1 l=6 w=2
+X35 a_2781_1230# vss a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=1.363 ps=14.62 w=0.5 l=0.5
+X36 vdd qp qp vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X37 vss vbias a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X38 a_7581_1230# vss a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=1.363 ps=14.62 w=0.5 l=0.5
+X39 a_2781_1230# Xst1.outp qn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X40 vdd in in vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X41 vdd Xst1.outn Xst1.outn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X42 ref_qn rstb in vdd sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.25
+X43 vss vbias a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X44 Xst3.outp qn a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X45 qn qn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X46 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0 ps=0 w=0.6 l=0.8
+X47 ip ip vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X48 shil_in a_2781_1230# sky130_fd_pr__cap_mim_m3_1 l=6 w=2
+X49 ref_qp rstb ip vdd sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.25
+X50 vdd Xst1.outp Xst1.outp vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X51 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0 ps=0 w=0.6 l=0.8
+X52 a_2781_1230# Xst1.outn qp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X53 a_2781_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X54 a_5181_1230# vss a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=1.363 ps=14.62 w=0.5 l=0.5
+X55 shil_in a_7581_1230# sky130_fd_pr__cap_mim_m3_1 l=6 w=2
+X56 vss vbias a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X57 a_7581_1230# Xst3.outn in vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X58 vdd Xst3.outp Xst3.outp vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X59 a_381_1230# ip Xst1.outn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X60 vss vbias a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X61 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0 ps=0 w=0.6 l=0.8
+X62 a_381_1230# vss a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=1.363 ps=14.62 w=0.5 l=0.5
+X63 qp qp vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X64 qp Xst1.outn a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X65 a_5181_1230# vss a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0 ps=0 w=0.5 l=0.5
+X66 in in vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X67 Xst1.outn Xst1.outn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X68 in Xst3.outn a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X69 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0 ps=0 w=0.6 l=0.8
+X70 a_2781_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X71 a_381_1230# in Xst1.outp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X72 qn vdd qn vdd sky130_fd_pr__pfet_01v8 ad=0.232 pd=2.18 as=0.696 ps=6.54 w=0.8 l=0.5
+X73 shil_in a_381_1230# sky130_fd_pr__cap_mim_m3_1 l=6 w=2
+X74 a_5181_1230# qn Xst3.outp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X75 ip vdd ip vdd sky130_fd_pr__pfet_01v8 ad=0.232 pd=2.18 as=1.856 ps=15.12 w=0.8 l=0.5
+X76 a_5181_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X77 vss vbias a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X78 Xst1.outp Xst1.outp vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X79 qn Xst1.outp a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X80 ip Xst3.outp a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X81 a_2781_1230# vss a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0 ps=0 w=0.5 l=0.5
+X82 Xst3.outp Xst3.outp vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X83 vdd Xst3.outp Xst3.outn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X84 Xst1.outp in a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X85 a_7581_1230# vss a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0 ps=0 w=0.5 l=0.5
+X86 qn Xst1.outp a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X87 a_5181_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X88 in vdd in vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=1.856 ps=15.12 w=0.8 l=0.5
+X89 ip Xst3.outp a_7581_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X90 Xst3.outn vdd Xst3.outn vdd sky130_fd_pr__pfet_01v8 ad=0.232 pd=2.18 as=0.696 ps=6.54 w=0.8 l=0.5
+X91 a_381_1230# vss a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=0 ps=0 w=0.5 l=0.5
+X92 ref_qn rst in vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.25
+X93 Xst1.outn ip a_381_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X94 qp qn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X95 a_7581_1230# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X96 Xst3.outn qp a_5181_1230# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X97 in ip vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X98 vdd ip ip vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X99 a_5181_1230# qn Xst3.outp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X100 vdd qp qn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X101 vss vbias a_2781_1230# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X102 Xst1.outp vdd Xst1.outp vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.696 ps=6.54 w=0.8 l=0.5
+X103 vdd in ip vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+C0 Xst1.outn Xst1.outp 2.31306f
+C1 Xst1.outn Xst3.outn 0.04993f
+C2 Xst1.outn Xst3.outp 0
+C3 Xst1.outn a_381_1230# 1.32444f
+C4 Xst1.outn a_2781_1230# 0.66078f
+C5 Xst1.outn a_5181_1230# 0.00122f
+C6 Xst1.outn vdd 2.95647f
+C7 Xst1.outn ip 1.34593f
+C8 Xst1.outn qn 1.07467f
+C9 Xst1.outn qp 1.9532f
+C10 Xst1.outn in 0.14215f
+C11 Xst1.outn vbias 0.03535f
+C12 Xst1.outn shil_in 0.51516f
+C13 Xst1.outp Xst3.outn 0
+C14 Xst1.outp a_381_1230# 1.01193f
+C15 Xst1.outp a_2781_1230# 0.61312f
+C16 Xst1.outp a_5181_1230# 0
+C17 Xst1.outp vdd 2.1952f
+C18 Xst1.outp ip 0.31165f
+C19 Xst1.outp qn 0.84476f
+C20 Xst1.outp qp 0.31494f
+C21 Xst1.outp in 1.71352f
+C22 Xst1.outp vbias 0.04883f
+C23 Xst1.outp shil_in 0.24006f
+C24 Xst3.outn Xst3.outp 2.31306f
+C25 Xst3.outn a_2781_1230# 0.00516f
+C26 Xst3.outn a_5181_1230# 1.32444f
+C27 Xst3.outn a_7581_1230# 0.66078f
+C28 Xst3.outn vdd 3.06464f
+C29 Xst3.outn rstb 0.02144f
+C30 Xst3.outn ip 1.23646f
+C31 Xst3.outn qn 1.03842f
+C32 Xst3.outn qp 0.84526f
+C33 Xst3.outn in 1.12972f
+C34 Xst3.outn ref_qp 0.00809f
+C35 Xst3.outn ref_qn 0
+C36 Xst3.outn rst 0.00325f
+C37 Xst3.outn vbias 0.03535f
+C38 Xst3.outn shil_in 0.50166f
+C39 Xst3.outp a_5181_1230# 1.01193f
+C40 Xst3.outp a_7581_1230# 0.61312f
+C41 Xst3.outp vdd 2.19431f
+C42 Xst3.outp ip 0.84809f
+C43 Xst3.outp qn 1.71646f
+C44 Xst3.outp qp 0.31494f
+C45 Xst3.outp in 0.31664f
+C46 Xst3.outp ref_qp 0
+C47 Xst3.outp rst 0
+C48 Xst3.outp vbias 0.04883f
+C49 Xst3.outp shil_in 0.23934f
+C50 a_381_1230# a_2781_1230# 0.05764f
+C51 a_381_1230# vdd 0.08184f
+C52 a_381_1230# ip 0.60424f
+C53 a_381_1230# qn 0.00516f
+C54 a_381_1230# in 0.61519f
+C55 a_381_1230# vbias 0.41571f
+C56 a_381_1230# shil_in 1.62088f
+C57 a_2781_1230# a_5181_1230# 0.05764f
+C58 a_2781_1230# vdd 0.0816f
+C59 a_2781_1230# ip 0
+C60 a_2781_1230# qn 1.27909f
+C61 a_2781_1230# qp 1.01193f
+C62 a_2781_1230# in 0.00122f
+C63 a_2781_1230# vbias 0.41571f
+C64 a_2781_1230# shil_in 1.62088f
+C65 a_5181_1230# a_7581_1230# 0.05764f
+C66 a_5181_1230# vdd 0.0816f
+C67 a_5181_1230# ip 0.00517f
+C68 a_5181_1230# qn 0.61542f
+C69 a_5181_1230# qp 0.61312f
+C70 a_5181_1230# vbias 0.41571f
+C71 a_5181_1230# shil_in 1.62088f
+C72 a_7581_1230# vdd 0.08184f
+C73 a_7581_1230# ip 1.28271f
+C74 a_7581_1230# qn 0.00122f
+C75 a_7581_1230# qp 0
+C76 a_7581_1230# in 1.00874f
+C77 a_7581_1230# ref_qp 0.0051f
+C78 a_7581_1230# rst 0.00792f
+C79 a_7581_1230# vbias 0.41284f
+C80 a_7581_1230# shil_in 1.61926f
+C81 vdd rstb 0.53083f
+C82 vdd ip 3.68069f
+C83 vdd qn 2.44651f
+C84 vdd qp 2.19958f
+C85 vdd in 3.79247f
+C86 vdd ref_qp 0.46123f
+C87 vdd ref_qn 0.39524f
+C88 vdd rst 0.03088f
+C89 vdd vbias 0.00384f
+C90 vdd shil_in 2.19141f
+C91 rstb ip 0.27765f
+C92 rstb in 0.27167f
+C93 rstb ref_qp 0.24531f
+C94 rstb ref_qn 0.22645f
+C95 rstb rst 0.08065f
+C96 rstb shil_in 0.00347f
+C97 ip qn 2.03265f
+C98 ip qp 0.00268f
+C99 ip in 5.68746f
+C100 ip ref_qp 1.1353f
+C101 ip ref_qn 0.00206f
+C102 ip rst 0.06573f
+C103 ip vbias 0.03444f
+C104 ip shil_in 0.98959f
+C105 qn qp 2.03043f
+C106 qn in 0.06383f
+C107 qn vbias 0.03535f
+C108 qn shil_in 0.5514f
+C109 qp in 0.00183f
+C110 qp vbias 0.04883f
+C111 qp shil_in 0.24006f
+C112 in ref_qp 0.17852f
+C113 in ref_qn 1.07871f
+C114 in rst 0.11135f
+C115 in vbias 0.04975f
+C116 in shil_in 1.50671f
+C117 ref_qp ref_qn 0
+C118 ref_qp rst 0.47828f
+C119 ref_qp shil_in 0.00286f
+C120 ref_qn rst 0.05411f
+C121 ref_qn shil_in 0.00391f
+C122 rst shil_in 0
+C123 vbias shil_in 0.04417f
+C124 shil_in vss 4.02511f
+C125 vbias vss 12.1674f
+C126 rst vss 1.02116f
+C127 ref_qn vss 0.60295f
+C128 ref_qp vss 0.4041f
+C129 in vss 4.17891f
+C130 qp vss 2.26395f
+C131 qn vss 2.15337f
+C132 ip vss 3.52351f
+C133 rstb vss 0.58031f
+C134 vdd vss 65.1087f
+C135 a_7581_1230# vss 2.81664f
+C136 a_5181_1230# vss 2.74377f
+C137 a_2781_1230# vss 2.74377f
+C138 a_381_1230# vss 2.83271f
+C139 Xst3.outp vss 2.26395f
+C140 Xst3.outn vss 2.35732f
+C141 Xst1.outp vss 2.27206f
+C142 Xst1.outn vss 2.41204f
+.ends
+

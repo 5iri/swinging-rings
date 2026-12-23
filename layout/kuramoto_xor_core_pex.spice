@@ -1,0 +1,1043 @@
+* NGSPICE file created from kuramoto_xor_core.ext - technology: sky130A
+
+.subckt sky130_fd_pr__nfet_01v8_DXYK5B a_129_n111# a_29_n137# a_n129_n137# a_287_n111#
++ a_187_n137# a_n287_n137# a_n29_n111# a_n187_n111# a_n345_n111# VSUBS
+X0 a_n29_n111# a_n129_n137# a_n187_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X1 a_n187_n111# a_n287_n137# a_n345_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X2 a_287_n111# a_187_n137# a_129_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 a_129_n111# a_29_n137# a_n29_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+C0 a_n287_n137# a_n129_n137# 0.05942f
+C1 a_n287_n137# a_n345_n111# 0.02949f
+C2 a_n287_n137# a_n187_n111# 0.02949f
+C3 a_n129_n137# a_29_n137# 0.05942f
+C4 a_n129_n137# a_n187_n111# 0.02949f
+C5 a_n129_n137# a_n29_n111# 0.02949f
+C6 a_29_n137# a_187_n137# 0.05942f
+C7 a_29_n137# a_n29_n111# 0.02949f
+C8 a_29_n137# a_129_n111# 0.02949f
+C9 a_187_n137# a_129_n111# 0.02949f
+C10 a_187_n137# a_287_n111# 0.02949f
+C11 a_n345_n111# a_n187_n111# 0.07535f
+C12 a_n187_n111# a_n29_n111# 0.07535f
+C13 a_n29_n111# a_129_n111# 0.07535f
+C14 a_129_n111# a_287_n111# 0.07535f
+C15 a_287_n111# VSUBS 0.0961f
+C16 a_129_n111# VSUBS 0.02872f
+C17 a_n29_n111# VSUBS 0.02872f
+C18 a_n187_n111# VSUBS 0.02872f
+C19 a_n345_n111# VSUBS 0.0961f
+C20 a_187_n137# VSUBS 0.2079f
+C21 a_29_n137# VSUBS 0.17309f
+C22 a_n129_n137# VSUBS 0.17309f
+C23 a_n287_n137# VSUBS 0.2079f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_R2NGLW a_n189_n117# a_29_n117# a_247_n117# a_n407_n117#
++ a_465_n117# a_n625_n117# a_407_n29# a_625_n29# a_n247_n29# a_n29_n29# a_n465_n29#
++ a_189_n29# a_n683_n29# VSUBS
+X0 a_n29_n29# a_n189_n117# a_n247_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X1 a_625_n29# a_465_n117# a_407_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.087 ps=0.89 w=0.6 l=0.8
+X2 a_189_n29# a_29_n117# a_n29_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X3 a_n465_n29# a_n625_n117# a_n683_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.174 ps=1.78 w=0.6 l=0.8
+X4 a_407_n29# a_247_n117# a_189_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X5 a_n247_n29# a_n407_n117# a_n465_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+C0 a_n625_n117# a_n407_n117# 0.05942f
+C1 a_n625_n117# a_n683_n29# 0.03024f
+C2 a_n625_n117# a_n465_n29# 0.03024f
+C3 a_n407_n117# a_n189_n117# 0.05942f
+C4 a_n407_n117# a_n465_n29# 0.03024f
+C5 a_n407_n117# a_n247_n29# 0.03024f
+C6 a_n189_n117# a_29_n117# 0.05942f
+C7 a_n189_n117# a_n247_n29# 0.03024f
+C8 a_n189_n117# a_n29_n29# 0.03024f
+C9 a_29_n117# a_247_n117# 0.05942f
+C10 a_29_n117# a_n29_n29# 0.03024f
+C11 a_29_n117# a_189_n29# 0.03024f
+C12 a_247_n117# a_465_n117# 0.05942f
+C13 a_247_n117# a_189_n29# 0.03024f
+C14 a_247_n117# a_407_n29# 0.03024f
+C15 a_465_n117# a_407_n29# 0.03024f
+C16 a_465_n117# a_625_n29# 0.03024f
+C17 a_n683_n29# a_n465_n29# 0.04117f
+C18 a_n465_n29# a_n247_n29# 0.04117f
+C19 a_n247_n29# a_n29_n29# 0.04117f
+C20 a_n29_n29# a_189_n29# 0.04117f
+C21 a_189_n29# a_407_n29# 0.04117f
+C22 a_407_n29# a_625_n29# 0.04117f
+C23 a_625_n29# VSUBS 0.08032f
+C24 a_407_n29# VSUBS 0.02906f
+C25 a_189_n29# VSUBS 0.02906f
+C26 a_n29_n29# VSUBS 0.02906f
+C27 a_n247_n29# VSUBS 0.02906f
+C28 a_n465_n29# VSUBS 0.02906f
+C29 a_n683_n29# VSUBS 0.08032f
+C30 a_465_n117# VSUBS 0.30153f
+C31 a_247_n117# VSUBS 0.26671f
+C32 a_29_n117# VSUBS 0.26671f
+C33 a_n189_n117# VSUBS 0.26671f
+C34 a_n407_n117# VSUBS 0.26671f
+C35 a_n625_n117# VSUBS 0.30153f
+.ends
+
+.subckt coupler_gm_1way in_b in_a ip_a vss m1_559_710# ip_b vk_bias
+XXab_strip ip_b in_a ip_a ip_b vss vss m1_559_710# in_b in_b vss sky130_fd_pr__nfet_01v8_DXYK5B
+XXtab_strip vk_bias vk_bias vk_bias vk_bias vss vss vss vss m1_559_710# vss vss m1_559_710#
++ vss vss sky130_fd_pr__nfet_01v8_R2NGLW
+C0 ip_a in_a 0.04499f
+C1 ip_a in_b 0.12314f
+C2 ip_a ip_b 0.27595f
+C3 ip_a vk_bias 0.02083f
+C4 ip_a m1_559_710# 0.02655f
+C5 in_a in_b 0.13968f
+C6 in_a ip_b 0.20223f
+C7 in_a vk_bias 0.0146f
+C8 in_a m1_559_710# 0.02627f
+C9 in_b ip_b 0.18519f
+C10 in_b vk_bias 0.02164f
+C11 in_b m1_559_710# 0.04192f
+C12 ip_b vk_bias 0.0229f
+C13 ip_b m1_559_710# 0.04438f
+C14 vk_bias m1_559_710# 0.07657f
+C15 m1_559_710# vss 0.32458f
+C16 vk_bias vss 1.38984f
+C17 ip_b vss 0.73947f
+C18 in_b vss 0.57634f
+C19 in_a vss 0.43208f
+C20 ip_a vss 0.2635f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_RB4ZUF a_n108_n49# a_208_n49# a_n50_n137# a_50_n49#
++ a_n266_n49# a_108_n137# a_n208_n137# VSUBS
+X0 a_n108_n49# a_n208_n137# a_n266_n49# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X1 a_208_n49# a_108_n137# a_50_n49# VSUBS sky130_fd_pr__nfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X2 a_50_n49# a_n50_n137# a_n108_n49# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+C0 a_n208_n137# a_n50_n137# 0.05942f
+C1 a_n208_n137# a_n266_n49# 0.02949f
+C2 a_n208_n137# a_n108_n49# 0.02949f
+C3 a_n50_n137# a_108_n137# 0.05942f
+C4 a_n50_n137# a_n108_n49# 0.02949f
+C5 a_n50_n137# a_50_n49# 0.02949f
+C6 a_108_n137# a_50_n49# 0.02949f
+C7 a_108_n137# a_208_n49# 0.02949f
+C8 a_n266_n49# a_n108_n49# 0.07535f
+C9 a_n108_n49# a_50_n49# 0.07535f
+C10 a_50_n49# a_208_n49# 0.07535f
+C11 a_208_n49# VSUBS 0.0961f
+C12 a_50_n49# VSUBS 0.02872f
+C13 a_n108_n49# VSUBS 0.02872f
+C14 a_n266_n49# VSUBS 0.0961f
+C15 a_108_n137# VSUBS 0.2079f
+C16 a_n50_n137# VSUBS 0.17309f
+C17 a_n208_n137# VSUBS 0.2079f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_ESAGDG a_n661_n44# a_129_n44# a_29_n141# a_n129_n141#
++ a_187_n141# w_n697_n144# a_n29_n44# a_603_n44# a_n503_n44# a_n287_n141# a_345_n141#
++ a_n345_n44# a_445_n44# a_n445_n141# a_n187_n44# a_503_n141# a_287_n44# a_n603_n141#
++ VSUBS
+X0 a_n503_n44# a_n603_n141# a_n661_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X1 a_n29_n44# a_n129_n141# a_n187_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X2 a_287_n44# a_187_n141# a_129_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 a_445_n44# a_345_n141# a_287_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X4 a_603_n44# a_503_n141# a_445_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X5 a_129_n44# a_29_n141# a_n29_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X6 a_n187_n44# a_n287_n141# a_n345_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X7 a_n345_n44# a_n445_n141# a_n503_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+C0 w_n697_n144# a_n603_n141# 0.08196f
+C1 w_n697_n144# a_n445_n141# 0.07585f
+C2 w_n697_n144# a_n287_n141# 0.07585f
+C3 w_n697_n144# a_n129_n141# 0.07585f
+C4 w_n697_n144# a_29_n141# 0.07585f
+C5 w_n697_n144# a_187_n141# 0.07585f
+C6 w_n697_n144# a_345_n141# 0.07585f
+C7 w_n697_n144# a_503_n141# 0.08196f
+C8 w_n697_n144# a_n661_n44# 0.01829f
+C9 w_n697_n144# a_n503_n44# 0.02036f
+C10 w_n697_n144# a_n345_n44# 0.02036f
+C11 w_n697_n144# a_n187_n44# 0.02036f
+C12 w_n697_n144# a_n29_n44# 0.02036f
+C13 w_n697_n144# a_129_n44# 0.02036f
+C14 w_n697_n144# a_287_n44# 0.02036f
+C15 w_n697_n144# a_445_n44# 0.02036f
+C16 w_n697_n144# a_603_n44# 0.01829f
+C17 a_n603_n141# a_n445_n141# 0.0619f
+C18 a_n603_n141# a_n661_n44# 0.02949f
+C19 a_n603_n141# a_n503_n44# 0.02949f
+C20 a_n445_n141# a_n287_n141# 0.0619f
+C21 a_n445_n141# a_n503_n44# 0.02949f
+C22 a_n445_n141# a_n345_n44# 0.02949f
+C23 a_n287_n141# a_n129_n141# 0.0619f
+C24 a_n287_n141# a_n345_n44# 0.02949f
+C25 a_n287_n141# a_n187_n44# 0.02949f
+C26 a_n129_n141# a_29_n141# 0.0619f
+C27 a_n129_n141# a_n187_n44# 0.02949f
+C28 a_n129_n141# a_n29_n44# 0.02949f
+C29 a_29_n141# a_187_n141# 0.0619f
+C30 a_29_n141# a_n29_n44# 0.02949f
+C31 a_29_n141# a_129_n44# 0.02949f
+C32 a_187_n141# a_345_n141# 0.0619f
+C33 a_187_n141# a_129_n44# 0.02949f
+C34 a_187_n141# a_287_n44# 0.02949f
+C35 a_345_n141# a_503_n141# 0.0619f
+C36 a_345_n141# a_287_n44# 0.02949f
+C37 a_345_n141# a_445_n44# 0.02949f
+C38 a_503_n141# a_445_n44# 0.02949f
+C39 a_503_n141# a_603_n44# 0.02949f
+C40 a_n661_n44# a_n503_n44# 0.07535f
+C41 a_n503_n44# a_n345_n44# 0.07535f
+C42 a_n345_n44# a_n187_n44# 0.07535f
+C43 a_n187_n44# a_n29_n44# 0.07535f
+C44 a_n29_n44# a_129_n44# 0.07535f
+C45 a_129_n44# a_287_n44# 0.07535f
+C46 a_287_n44# a_445_n44# 0.07535f
+C47 a_445_n44# a_603_n44# 0.07535f
+C48 a_603_n44# VSUBS 0.0838f
+C49 a_445_n44# VSUBS 0.01927f
+C50 a_287_n44# VSUBS 0.01927f
+C51 a_129_n44# VSUBS 0.01927f
+C52 a_n29_n44# VSUBS 0.01927f
+C53 a_n187_n44# VSUBS 0.01927f
+C54 a_n345_n44# VSUBS 0.01927f
+C55 a_n503_n44# VSUBS 0.01927f
+C56 a_n661_n44# VSUBS 0.0838f
+C57 a_503_n141# VSUBS 0.13637f
+C58 a_345_n141# VSUBS 0.10604f
+C59 a_187_n141# VSUBS 0.10604f
+C60 a_29_n141# VSUBS 0.10604f
+C61 a_n129_n141# VSUBS 0.10604f
+C62 a_n287_n141# VSUBS 0.10604f
+C63 a_n445_n141# VSUBS 0.10604f
+C64 a_n603_n141# VSUBS 0.13637f
+C65 w_n697_n144# VSUBS 1.3466f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_T46REZ a_n187_n81# a_661_n107# a_287_n81# a_n761_n107#
++ a_n819_n81# a_761_n81# a_n661_n81# a_29_n107# a_n129_n107# a_129_n81# a_187_n107#
++ a_n287_n107# a_n29_n81# a_345_n107# a_603_n81# a_n503_n81# a_n445_n107# a_n345_n81#
++ a_445_n81# a_503_n107# a_n603_n107# VSUBS
+X0 a_n503_n81# a_n603_n107# a_n661_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X1 a_n29_n81# a_n129_n107# a_n187_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X2 a_761_n81# a_661_n107# a_603_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=0.0725 ps=0.79 w=0.5 l=0.5
+X3 a_287_n81# a_187_n107# a_129_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X4 a_445_n81# a_345_n107# a_287_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X5 a_603_n81# a_503_n107# a_445_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X6 a_n661_n81# a_n761_n107# a_n819_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.145 ps=1.58 w=0.5 l=0.5
+X7 a_129_n81# a_29_n107# a_n29_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X8 a_n187_n81# a_n287_n107# a_n345_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X9 a_n345_n81# a_n445_n107# a_n503_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+C0 a_n761_n107# a_n603_n107# 0.05942f
+C1 a_n761_n107# a_n819_n81# 0.01885f
+C2 a_n761_n107# a_n661_n81# 0.01885f
+C3 a_n603_n107# a_n445_n107# 0.05942f
+C4 a_n603_n107# a_n661_n81# 0.01885f
+C5 a_n603_n107# a_n503_n81# 0.01885f
+C6 a_n445_n107# a_n287_n107# 0.05942f
+C7 a_n445_n107# a_n503_n81# 0.01885f
+C8 a_n445_n107# a_n345_n81# 0.01885f
+C9 a_n287_n107# a_n129_n107# 0.05942f
+C10 a_n287_n107# a_n345_n81# 0.01885f
+C11 a_n287_n107# a_n187_n81# 0.01885f
+C12 a_n129_n107# a_29_n107# 0.05942f
+C13 a_n129_n107# a_n187_n81# 0.01885f
+C14 a_n129_n107# a_n29_n81# 0.01885f
+C15 a_29_n107# a_187_n107# 0.05942f
+C16 a_29_n107# a_n29_n81# 0.01885f
+C17 a_29_n107# a_129_n81# 0.01885f
+C18 a_187_n107# a_345_n107# 0.05942f
+C19 a_187_n107# a_129_n81# 0.01885f
+C20 a_187_n107# a_287_n81# 0.01885f
+C21 a_345_n107# a_503_n107# 0.05942f
+C22 a_345_n107# a_287_n81# 0.01885f
+C23 a_345_n107# a_445_n81# 0.01885f
+C24 a_503_n107# a_661_n107# 0.05942f
+C25 a_503_n107# a_445_n81# 0.01885f
+C26 a_503_n107# a_603_n81# 0.01885f
+C27 a_661_n107# a_603_n81# 0.01885f
+C28 a_661_n107# a_761_n81# 0.01885f
+C29 a_n819_n81# a_n661_n81# 0.0476f
+C30 a_n661_n81# a_n503_n81# 0.0476f
+C31 a_n503_n81# a_n345_n81# 0.0476f
+C32 a_n345_n81# a_n187_n81# 0.0476f
+C33 a_n187_n81# a_n29_n81# 0.0476f
+C34 a_n29_n81# a_129_n81# 0.0476f
+C35 a_129_n81# a_287_n81# 0.0476f
+C36 a_287_n81# a_445_n81# 0.0476f
+C37 a_445_n81# a_603_n81# 0.0476f
+C38 a_603_n81# a_761_n81# 0.0476f
+C39 a_761_n81# VSUBS 0.07309f
+C40 a_603_n81# VSUBS 0.03053f
+C41 a_445_n81# VSUBS 0.03053f
+C42 a_287_n81# VSUBS 0.03053f
+C43 a_129_n81# VSUBS 0.03053f
+C44 a_n29_n81# VSUBS 0.03053f
+C45 a_n187_n81# VSUBS 0.03053f
+C46 a_n345_n81# VSUBS 0.03053f
+C47 a_n503_n81# VSUBS 0.03053f
+C48 a_n661_n81# VSUBS 0.03053f
+C49 a_n819_n81# VSUBS 0.07309f
+C50 a_661_n107# VSUBS 0.21129f
+C51 a_503_n107# VSUBS 0.17647f
+C52 a_345_n107# VSUBS 0.17647f
+C53 a_187_n107# VSUBS 0.17647f
+C54 a_29_n107# VSUBS 0.17647f
+C55 a_n129_n107# VSUBS 0.17647f
+C56 a_n287_n107# VSUBS 0.17647f
+C57 a_n445_n107# VSUBS 0.17647f
+C58 a_n603_n107# VSUBS 0.17647f
+C59 a_n761_n107# VSUBS 0.21129f
+.ends
+
+.subckt diff_delay_cell vbias vshil vss inn inp vdd outp outn m1_387_990#
+XXshil_strip vss m1_387_990# vshil m1_387_990# vss vss vss vss sky130_fd_pr__nfet_01v8_RB4ZUF
+XXp_strip outn outp outn outp outp vdd vdd outp outn outn outp vdd outp outn outn
++ vdd vdd vdd vss sky130_fd_pr__pfet_01v8_ESAGDG
+XXn_strip outp vss m1_387_990# vss m1_387_990# m1_387_990# m1_387_990# inn inn outp
++ inn inn m1_387_990# inp m1_387_990# outn inp m1_387_990# outn inp inp vss sky130_fd_pr__nfet_01v8_T46REZ
+XXtail_strip vbias vbias vbias vbias vss vss vss vss m1_387_990# vss vss m1_387_990#
++ vss vss sky130_fd_pr__nfet_01v8_R2NGLW
+C0 vshil m1_387_990# 0.0387f
+C1 vshil vdd 0
+C2 vshil inp 0.00228f
+C3 vshil inn 0.00243f
+C4 vshil outn 0
+C5 vshil outp 0.02256f
+C6 vshil vbias 1.07502f
+C7 m1_387_990# vdd 0.02404f
+C8 m1_387_990# inp 0.08093f
+C9 m1_387_990# inn 0.08845f
+C10 m1_387_990# outn 0.55787f
+C11 m1_387_990# outp 0.2791f
+C12 m1_387_990# vbias 0.11969f
+C13 vdd inp 0.04822f
+C14 vdd inn 0.02236f
+C15 vdd outn 1.04156f
+C16 vdd outp 0.99729f
+C17 vdd vbias 0
+C18 inp inn 0.58826f
+C19 inp outn 0.35606f
+C20 inp outp 0.30904f
+C21 inp vbias 0.0165f
+C22 inn outn 0.06931f
+C23 inn outp 0.55912f
+C24 inn vbias 0.01765f
+C25 outn outp 1.01416f
+C26 outn vbias 0.01013f
+C27 outp vbias 0.00277f
+C28 vbias vss 1.47568f
+C29 outp vss 0.64136f
+C30 outn vss 0.79883f
+C31 inn vss 0.1813f
+C32 inp vss 0.28299f
+C33 vdd vss 7.62999f
+C34 m1_387_990# vss 1.08579f
+C35 vshil vss 1.12117f
+.ends
+
+.subckt diff_ring_osc4_core qn vshil Xst1/m1_387_990# Xst4/inn Xst2/inp Xst4/inp qp
++ Xst2/inn Xst4/m1_387_990# ip in vdd vss vbias
+XXst1 vbias vshil vss in ip vdd Xst2/inp Xst2/inn Xst1/m1_387_990# diff_delay_cell
+XXst2 vbias vshil vss Xst2/inn Xst2/inp vdd qp qn Xst2/m1_387_990# diff_delay_cell
+XXst3 vbias vshil vss qn qp vdd Xst4/inp Xst4/inn Xst3/m1_387_990# diff_delay_cell
+XXst4 vbias vshil vss Xst4/inn Xst4/inp vdd in ip Xst4/m1_387_990# diff_delay_cell
+C0 Xst1/m1_387_990# Xst2/inn 0.06833f
+C1 Xst1/m1_387_990# Xst2/inp 0.01807f
+C2 Xst1/m1_387_990# vshil 0.01035f
+C3 Xst1/m1_387_990# Xst2/m1_387_990# 0.00353f
+C4 Xst1/m1_387_990# qn 0
+C5 Xst1/m1_387_990# vbias 0.00215f
+C6 Xst1/m1_387_990# ip 0
+C7 Xst2/inn Xst2/inp 0.60128f
+C8 Xst2/inn vshil 0.0249f
+C9 Xst2/inn Xst2/m1_387_990# 0.0701f
+C10 Xst2/inn vdd 0.09338f
+C11 Xst2/inn qn 0.26041f
+C12 Xst2/inn qp 0.30947f
+C13 Xst2/inn vbias 0.04179f
+C14 Xst2/inn Xst4/inn 0.03781f
+C15 Xst2/inn ip 0.70887f
+C16 Xst2/inn in 0.31376f
+C17 Xst2/inp vshil 0.01274f
+C18 Xst2/inp Xst2/m1_387_990# 0.00513f
+C19 Xst2/inp vdd 0.06486f
+C20 Xst2/inp qn 0.1307f
+C21 Xst2/inp qp 0.01022f
+C22 Xst2/inp vbias 0.00499f
+C23 Xst2/inp Xst4/inn 0
+C24 Xst2/inp ip 0.26635f
+C25 Xst2/inp in 0.31529f
+C26 vshil Xst2/m1_387_990# 0.01035f
+C27 vshil vdd 0
+C28 vshil qn 0
+C29 vshil qp 0.00412f
+C30 vshil vbias 1.52126f
+C31 vshil Xst3/m1_387_990# 0.01035f
+C32 vshil Xst4/inn 0.0249f
+C33 vshil Xst4/inp 0.01274f
+C34 vshil Xst4/m1_387_990# 0.01035f
+C35 vshil ip 0
+C36 vshil in 0.0028f
+C37 Xst2/m1_387_990# qn 0
+C38 Xst2/m1_387_990# qp 0.00383f
+C39 Xst2/m1_387_990# vbias 0.00215f
+C40 Xst2/m1_387_990# Xst3/m1_387_990# 0.00353f
+C41 Xst2/m1_387_990# Xst4/inn 0
+C42 Xst2/m1_387_990# ip 0
+C43 Xst2/m1_387_990# in 0.00166f
+C44 vdd qn 0.48809f
+C45 vdd qp 0.11058f
+C46 vdd Xst4/inn 0.1304f
+C47 vdd Xst4/inp 0.06f
+C48 vdd ip 1.83789f
+C49 vdd in 1.1944f
+C50 qn qp 0.3165f
+C51 qn vbias 0
+C52 qn Xst3/m1_387_990# 0
+C53 qn Xst4/inn 0.64981f
+C54 qn Xst4/inp 0.41187f
+C55 qn ip 1.51963f
+C56 qn in 0.14214f
+C57 qp vbias 0
+C58 qp Xst3/m1_387_990# 0.00115f
+C59 qp Xst4/inn 0.38934f
+C60 qp Xst4/inp 0.02868f
+C61 qp ip 0.20271f
+C62 qp in 0.15249f
+C63 vbias Xst3/m1_387_990# 0.00215f
+C64 vbias Xst4/inn 0.04179f
+C65 vbias Xst4/inp 0.00499f
+C66 vbias Xst4/m1_387_990# 0.00192f
+C67 vbias ip 0
+C68 vbias in 0
+C69 Xst3/m1_387_990# Xst4/inn 0.06833f
+C70 Xst3/m1_387_990# Xst4/inp 0.01807f
+C71 Xst3/m1_387_990# Xst4/m1_387_990# 0.00353f
+C72 Xst3/m1_387_990# ip 0
+C73 Xst3/m1_387_990# in 0.00167f
+C74 Xst4/inn Xst4/inp 0.59596f
+C75 Xst4/inn Xst4/m1_387_990# 0.0701f
+C76 Xst4/inn ip 0.44978f
+C77 Xst4/inn in 0.28786f
+C78 Xst4/inp Xst4/m1_387_990# 0.00513f
+C79 Xst4/inp ip 0.33333f
+C80 Xst4/inp in 0.10911f
+C81 Xst4/m1_387_990# ip 0
+C82 Xst4/m1_387_990# in 0.0031f
+C83 ip in 1.19365f
+C84 in vss 0.73549f
+C85 ip vss 0.38149f
+C86 Xst4/m1_387_990# vss -0.56048f
+C87 Xst4/inp vss -0.5942f
+C88 Xst4/inn vss 0.49978f
+C89 Xst3/m1_387_990# vss -0.54924f
+C90 vbias vss 0.11842f
+C91 qp vss -0.64692f
+C92 qn vss -0.56341f
+C93 vdd vss -8.06214f
+C94 Xst2/m1_387_990# vss -0.54924f
+C95 vshil vss 0.63294f
+C96 Xst2/inp vss -0.57332f
+C97 Xst2/inn vss 0.57582f
+C98 Xst1/m1_387_990# vss -0.5495f
+.ends
+
+.subckt kuramoto_xor_core vdd vss vbias_arr vbias_ref vshil vk_bias in_a_p in_a_n
++ in_b_p in_b_n ref_p ref_n out_p out_n
+XXc_0_8_ba ref_n out_n out_p vss Xc_0_8_ba/m1_559_710# ref_p vss coupler_gm_1way
+XXc_0_8_ab out_n ref_n ref_p vss Xc_0_8_ab/m1_559_710# out_p vss coupler_gm_1way
+XXc_3_8_ba Xh0/in out_p out_n vss Xc_3_8_ba/m1_559_710# Xh0/ip vk_bias coupler_gm_1way
+XXc_6_8_ba Xh3/in out_p out_n vss Xc_6_8_ba/m1_559_710# Xh3/ip vk_bias coupler_gm_1way
+XXc_3_8_ab out_n Xh0/ip Xh0/in vss Xc_3_8_ab/m1_559_710# out_p vk_bias coupler_gm_1way
+XXc_2_3 Xh0/in in_b_n in_b_p vss Xc_2_3/m1_559_710# Xh0/ip vk_bias coupler_gm_1way
+XXc_6_8_ab out_n Xh3/ip Xh3/in vss Xc_6_8_ab/m1_559_710# out_p vk_bias coupler_gm_1way
+XXc_2_4 Xh1/in in_b_p in_b_n vss Xc_2_4/m1_559_710# Xh1/ip vk_bias coupler_gm_1way
+XXc_2_5 Xh2/in in_b_n in_b_p vss Xc_2_5/m1_559_710# Xh2/ip vk_bias coupler_gm_1way
+XXc_2_6 Xh3/in in_b_p in_b_n vss Xc_2_6/m1_559_710# Xh3/ip vk_bias coupler_gm_1way
+XXc_0_3 Xh0/in ref_p ref_n vss Xc_0_3/m1_559_710# Xh0/ip vk_bias coupler_gm_1way
+XXc_2_7 Xh4/in in_b_n in_b_p vss Xc_2_7/m1_559_710# Xh4/ip vk_bias coupler_gm_1way
+XXc_0_4 Xh1/in ref_p ref_n vss Xc_0_4/m1_559_710# Xh1/ip vk_bias coupler_gm_1way
+XXc_0_5 Xh2/in ref_p ref_n vss Xc_0_5/m1_559_710# Xh2/ip vk_bias coupler_gm_1way
+XXout Xout/qn vshil Xout/Xst1/m1_387_990# Xout/Xst4/inn Xout/Xst2/inp Xout/Xst4/inp
++ Xout/qp Xout/Xst2/inn Xout/Xst4/m1_387_990# out_p out_n vdd vss vbias_arr diff_ring_osc4_core
+XXc_0_6 Xh3/in ref_p ref_n vss Xc_0_6/m1_559_710# Xh3/ip vk_bias coupler_gm_1way
+XXc_0_7 Xh4/in ref_n ref_p vss Xc_0_7/m1_559_710# Xh4/ip vk_bias coupler_gm_1way
+XXh0 Xh0/qn vshil Xh0/Xst1/m1_387_990# Xh0/Xst4/inn Xh0/Xst2/inp Xh0/Xst4/inp Xh0/qp
++ Xh0/Xst2/inn Xh0/Xst4/m1_387_990# Xh0/ip Xh0/in vdd vss vbias_arr diff_ring_osc4_core
+XXc_5_8_ba Xh2/in out_n out_p vss Xc_5_8_ba/m1_559_710# Xh2/ip vk_bias coupler_gm_1way
+XXh1 Xh1/qn vshil Xh1/Xst1/m1_387_990# Xh1/Xst4/inn Xh1/Xst2/inp Xh1/Xst4/inp Xh1/qp
++ Xh1/Xst2/inn Xh1/Xst4/m1_387_990# Xh1/ip Xh1/in vdd vss vbias_arr diff_ring_osc4_core
+XXc_5_8_ab out_n Xh2/in Xh2/ip vss Xc_5_8_ab/m1_559_710# out_p vk_bias coupler_gm_1way
+XXh2 Xh2/qn vshil Xh2/Xst1/m1_387_990# Xh2/Xst4/inn Xh2/Xst2/inp Xh2/Xst4/inp Xh2/qp
++ Xh2/Xst2/inn Xh2/Xst4/m1_387_990# Xh2/ip Xh2/in vdd vss vbias_arr diff_ring_osc4_core
+XXh3 Xh3/qn vshil Xh3/Xst1/m1_387_990# Xh3/Xst4/inn Xh3/Xst2/inp Xh3/Xst4/inp Xh3/qp
++ Xh3/Xst2/inn Xh3/Xst4/m1_387_990# Xh3/ip Xh3/in vdd vss vbias_arr diff_ring_osc4_core
+XXh4 Xh4/qn vshil Xh4/Xst1/m1_387_990# Xh4/Xst4/inn Xh4/Xst2/inp Xh4/Xst4/inp Xh4/qp
++ Xh4/Xst2/inn Xh4/Xst4/m1_387_990# Xh4/ip Xh4/in vdd vss vbias_arr diff_ring_osc4_core
+XXref Xref/qn vshil Xref/Xst1/m1_387_990# Xref/Xst4/inn Xref/Xst2/inp Xref/Xst4/inp
++ Xref/qp Xref/Xst2/inn Xref/Xst4/m1_387_990# ref_p ref_n vdd vss vbias_ref diff_ring_osc4_core
+XXc_4_8_ba Xh1/in out_n out_p vss Xc_4_8_ba/m1_559_710# Xh1/ip vk_bias coupler_gm_1way
+XXc_1_3 Xh0/in in_a_p in_a_n vss Xc_1_3/m1_559_710# Xh0/ip vk_bias coupler_gm_1way
+XXc_1_4 Xh1/in in_a_p in_a_n vss Xc_1_4/m1_559_710# Xh1/ip vk_bias coupler_gm_1way
+XXc_1_5 Xh2/in in_a_n in_a_p vss Xc_1_5/m1_559_710# Xh2/ip vk_bias coupler_gm_1way
+XXc_7_8_ba Xh4/in out_n out_p vss Xc_7_8_ba/m1_559_710# Xh4/ip vss coupler_gm_1way
+XXc_1_6 Xh3/in in_a_n in_a_p vss Xc_1_6/m1_559_710# Xh3/ip vk_bias coupler_gm_1way
+XXc_4_8_ab out_n Xh1/in Xh1/ip vss Xc_4_8_ab/m1_559_710# out_p vk_bias coupler_gm_1way
+XXc_1_7 Xh4/in in_a_p in_a_n vss Xc_1_7/m1_559_710# Xh4/ip vk_bias coupler_gm_1way
+XXc_7_8_ab out_n Xh4/in Xh4/ip vss Xc_7_8_ab/m1_559_710# out_p vss coupler_gm_1way
+C0 Xc_0_8_ba/m1_559_710# vk_bias 0
+C1 Xc_0_8_ba/m1_559_710# ref_p 0
+C2 Xc_0_8_ab/m1_559_710# vk_bias 0
+C3 Xc_0_8_ab/m1_559_710# out_p 0
+C4 Xc_0_8_ab/m1_559_710# ref_n 0
+C5 Xc_3_8_ba/m1_559_710# vk_bias 0
+C6 Xc_3_8_ba/m1_559_710# out_p 0
+C7 Xc_3_8_ba/m1_559_710# Xh0/ip 0
+C8 Xc_6_8_ba/m1_559_710# vk_bias 0
+C9 Xc_6_8_ba/m1_559_710# out_p 0
+C10 Xc_6_8_ba/m1_559_710# Xh3/ip 0
+C11 Xc_3_8_ab/m1_559_710# vk_bias 0
+C12 Xc_3_8_ab/m1_559_710# out_p 0
+C13 Xc_3_8_ab/m1_559_710# Xh0/ip 0
+C14 Xc_2_3/m1_559_710# vk_bias 0
+C15 Xc_2_3/m1_559_710# in_b_n 0
+C16 Xc_2_3/m1_559_710# out_p 0.00257f
+C17 Xc_2_3/m1_559_710# out_n 0.00202f
+C18 Xc_2_3/m1_559_710# Xh0/ip 0
+C19 Xc_2_3/m1_559_710# Xh4/ip 0
+C20 Xc_2_3/m1_559_710# Xh4/in 0.0353f
+C21 Xc_6_8_ab/m1_559_710# vk_bias 0
+C22 Xc_6_8_ab/m1_559_710# out_p 0
+C23 Xc_6_8_ab/m1_559_710# Xh3/ip 0
+C24 Xc_2_4/m1_559_710# vk_bias 0
+C25 Xc_2_4/m1_559_710# out_p 0
+C26 Xc_2_4/m1_559_710# out_n 0.0353f
+C27 Xc_2_4/m1_559_710# Xh1/ip 0
+C28 Xc_2_4/m1_559_710# Xh4/ip 0
+C29 Xc_2_4/m1_559_710# Xh4/in 0.00202f
+C30 Xc_2_4/m1_559_710# ref_p 0.00184f
+C31 Xc_2_5/m1_559_710# vk_bias 0
+C32 Xc_2_5/m1_559_710# in_b_n 0
+C33 Xc_2_5/m1_559_710# out_p 0.00257f
+C34 Xc_2_5/m1_559_710# out_n 0.00202f
+C35 Xc_2_5/m1_559_710# Xh2/ip 0
+C36 Xc_2_5/m1_559_710# ref_p 0
+C37 Xc_2_5/m1_559_710# ref_n 0.0353f
+C38 Xc_2_6/m1_559_710# vk_bias 0
+C39 Xc_2_6/m1_559_710# in_b_p 0
+C40 Xc_2_6/m1_559_710# out_p 0
+C41 Xc_2_6/m1_559_710# out_n 0.0353f
+C42 Xc_2_6/m1_559_710# Xh3/ip 0
+C43 Xc_2_6/m1_559_710# ref_p 0
+C44 Xc_2_6/m1_559_710# ref_n 0.00202f
+C45 vk_bias Xc_0_3/m1_559_710# 0
+C46 vk_bias in_b_p 0.49707f
+C47 vk_bias in_b_n 0.55716f
+C48 vk_bias Xc_2_7/m1_559_710# 0
+C49 vk_bias Xc_0_4/m1_559_710# 0
+C50 vk_bias Xc_0_5/m1_559_710# 0
+C51 vk_bias out_p 5.43677f
+C52 vk_bias out_n 3.71304f
+C53 vk_bias Xc_0_6/m1_559_710# 0
+C54 vk_bias Xc_0_7/m1_559_710# 0
+C55 vk_bias Xh0/ip 1.02102f
+C56 vk_bias Xh0/in 0.6761f
+C57 vk_bias Xc_5_8_ba/m1_559_710# 0
+C58 vk_bias Xh1/ip 1.05549f
+C59 vk_bias Xh1/in 0.64163f
+C60 vk_bias Xc_5_8_ab/m1_559_710# 0
+C61 vk_bias Xh2/ip 1.05549f
+C62 vk_bias Xh2/in 0.64163f
+C63 vk_bias Xh3/ip 0.95748f
+C64 vk_bias Xh3/in 0.67579f
+C65 vk_bias Xh4/ip 1.55092f
+C66 vk_bias Xh4/in 0.83523f
+C67 vk_bias ref_p 1.32843f
+C68 vk_bias ref_n 0.66344f
+C69 vk_bias Xc_4_8_ba/m1_559_710# 0
+C70 vk_bias in_a_n 0.21858f
+C71 vk_bias in_a_p 0.31581f
+C72 vk_bias Xc_1_3/m1_559_710# 0
+C73 vk_bias Xc_1_4/m1_559_710# 0
+C74 vk_bias Xc_1_5/m1_559_710# 0
+C75 vk_bias Xc_7_8_ba/m1_559_710# 0
+C76 vk_bias Xc_1_6/m1_559_710# 0
+C77 vk_bias Xc_4_8_ab/m1_559_710# 0
+C78 vk_bias Xc_1_7/m1_559_710# 0
+C79 vk_bias Xc_7_8_ab/m1_559_710# 0
+C80 Xc_0_3/m1_559_710# in_b_p 0.00193f
+C81 Xc_0_3/m1_559_710# Xh0/ip 0
+C82 Xc_0_3/m1_559_710# ref_p 0
+C83 in_b_p in_b_n 8.0195f
+C84 in_b_p Xc_0_4/m1_559_710# 0
+C85 in_b_p out_p 0.45402f
+C86 in_b_p out_n 0.44061f
+C87 in_b_p Xh0/ip 3.11428f
+C88 in_b_p Xh0/in 0.47454f
+C89 in_b_p Xh1/ip 0.51692f
+C90 in_b_p Xh1/in 2.34425f
+C91 in_b_p Xh2/ip 2.33575f
+C92 in_b_p Xh2/in 0.41915f
+C93 in_b_p Xh3/ip 0.50274f
+C94 in_b_p Xh3/in 1.65754f
+C95 in_b_p Xh4/ip 3.08129f
+C96 in_b_p Xh4/in 0.62406f
+C97 in_b_p ref_p 3.34946f
+C98 in_b_p ref_n 1.19586f
+C99 in_b_p in_a_n 6.48359f
+C100 in_b_p in_a_p 0.56683f
+C101 in_b_n Xc_2_7/m1_559_710# 0
+C102 in_b_n Xc_0_4/m1_559_710# 0.0353f
+C103 in_b_n out_p 2.86449f
+C104 in_b_n out_n 0.7834f
+C105 in_b_n Xh0/ip 6.66892f
+C106 in_b_n Xh0/in 3.02896f
+C107 in_b_n Xh1/ip 2.72367f
+C108 in_b_n Xh1/in 0.43655f
+C109 in_b_n Xh2/ip 0.51073f
+C110 in_b_n Xh2/in 2.0019f
+C111 in_b_n Xh3/ip 1.96206f
+C112 in_b_n Xh3/in 0.41316f
+C113 in_b_n Xh4/ip 0.6413f
+C114 in_b_n Xh4/in 2.73238f
+C115 in_b_n ref_p 1.1842f
+C116 in_b_n ref_n 1.04755f
+C117 in_b_n in_a_n 0.37288f
+C118 in_b_n in_a_p 0.37552f
+C119 Xc_2_7/m1_559_710# Xh4/ip 0
+C120 Xc_0_4/m1_559_710# Xh0/in 0.00184f
+C121 Xc_0_4/m1_559_710# Xh1/ip 0
+C122 Xc_0_4/m1_559_710# Xh4/ip 0
+C123 Xc_0_4/m1_559_710# Xh4/in 0.00202f
+C124 Xc_0_4/m1_559_710# ref_p 0
+C125 Xc_0_5/m1_559_710# out_p 0
+C126 Xc_0_5/m1_559_710# out_n 0.00386f
+C127 Xc_0_5/m1_559_710# Xh0/ip 0.0353f
+C128 Xc_0_5/m1_559_710# Xh0/in 0
+C129 Xc_0_5/m1_559_710# Xh2/ip 0
+C130 Xc_0_5/m1_559_710# ref_p 0
+C131 Xout/Xst1/m1_387_990# vbias_arr 0
+C132 Xout/Xst2/inn vshil 0
+C133 Xout/Xst2/inn vdd -0
+C134 Xout/Xst2/inn vbias_arr 0.00276f
+C135 Xout/Xst2/inp vdd 0
+C136 vshil vdd 1.41055f
+C137 vshil vbias_arr 10.28337f
+C138 vshil out_p 0
+C139 vshil out_n 0
+C140 vshil Xh0/Xst2/inn 0
+C141 vshil Xh0/ip 0
+C142 vshil Xh0/in 0
+C143 vshil Xh1/Xst2/inn 0
+C144 vshil Xh1/ip 0
+C145 vshil Xh1/in 0
+C146 vshil Xh2/Xst2/inn 0
+C147 vshil Xh2/ip 0
+C148 vshil Xh2/in 0
+C149 vshil Xh3/Xst1/m1_387_990# -0
+C150 vshil Xh3/Xst2/inn 0
+C151 vshil Xh3/ip 0
+C152 vshil Xh3/in 0
+C153 vshil Xh4/Xst1/m1_387_990# -0
+C154 vshil Xh4/Xst2/inn 0
+C155 vshil Xh4/ip 0
+C156 vshil Xh4/in 0
+C157 vshil vbias_ref 0.61114f
+C158 vshil ref_p 0.03925f
+C159 vshil ref_n 0
+C160 vdd Xout/qn -0
+C161 vdd vbias_arr 6.67324f
+C162 vdd out_p 0.00225f
+C163 vdd out_n 0.00225f
+C164 vdd Xh0/Xst1/m1_387_990# 0
+C165 vdd Xh0/Xst2/inn 0.0076f
+C166 vdd Xh0/Xst2/inp -0
+C167 vdd Xh0/qn -0
+C168 vdd Xh0/ip 0.003f
+C169 vdd Xh0/in 0.00228f
+C170 vdd Xh1/Xst1/m1_387_990# 0
+C171 vdd Xh1/Xst2/inn 0.0076f
+C172 vdd Xh1/Xst2/inp -0
+C173 vdd Xh1/qn -0
+C174 vdd Xh1/ip 0.003f
+C175 vdd Xh1/in 0.00228f
+C176 vdd Xh2/Xst1/m1_387_990# 0
+C177 vdd Xh2/Xst2/inn 0.0076f
+C178 vdd Xh2/Xst2/inp -0
+C179 vdd Xh2/qn -0
+C180 vdd Xh2/ip 0.003f
+C181 vdd Xh2/in 0.00228f
+C182 vdd Xh3/Xst1/m1_387_990# 0
+C183 vdd Xh3/Xst2/inn 0.0076f
+C184 vdd Xh3/Xst2/inp 0
+C185 vdd Xh3/qn -0
+C186 vdd Xh3/ip 0.003f
+C187 vdd Xh3/in 0.00228f
+C188 vdd Xh4/Xst1/m1_387_990# 0
+C189 vdd Xh4/Xst2/inn 0.0076f
+C190 vdd Xh4/Xst2/inp 0
+C191 vdd Xh4/qn -0
+C192 vdd Xh4/ip 0.003f
+C193 vdd Xh4/in 0.00228f
+C194 vdd Xref/Xst1/m1_387_990# 0.00313f
+C195 vdd Xref/Xst2/inn 0.02756f
+C196 vdd Xref/Xst2/inp -0
+C197 vdd Xref/qn -0
+C198 vdd vbias_ref 0.26684f
+C199 vdd ref_p 0.33803f
+C200 vdd ref_n 0.00681f
+C201 vdd in_a_p 0
+C202 vbias_arr out_p 0
+C203 vbias_arr out_n 0.02501f
+C204 vbias_arr Xh0/Xst1/m1_387_990# -0
+C205 vbias_arr Xh0/Xst2/inn -0
+C206 vbias_arr Xh0/ip 0
+C207 vbias_arr Xh1/Xst1/m1_387_990# 0
+C208 vbias_arr Xh1/Xst2/inn 0.00276f
+C209 vbias_arr Xh1/ip 0
+C210 vbias_arr Xh1/in 0.02501f
+C211 vbias_arr Xh2/Xst1/m1_387_990# 0
+C212 vbias_arr Xh2/Xst2/inn 0.00276f
+C213 vbias_arr Xh2/ip 0
+C214 vbias_arr Xh2/in 0.02501f
+C215 vbias_arr Xh3/Xst1/m1_387_990# 0
+C216 vbias_arr Xh3/Xst2/inn 0.00276f
+C217 vbias_arr Xh3/ip 0
+C218 vbias_arr Xh3/in 0.02501f
+C219 vbias_arr Xh4/Xst1/m1_387_990# 0
+C220 vbias_arr Xh4/Xst2/inn 0.00276f
+C221 vbias_arr Xh4/ip 0
+C222 vbias_arr Xh4/in 0.02501f
+C223 vbias_arr ref_p 0.02544f
+C224 Xout/Xst4/inn ref_p 0.01105f
+C225 Xout/Xst4/inn ref_n 0
+C226 Xout/Xst4/inp ref_p 0.0015f
+C227 Xout/Xst4/m1_387_990# ref_p 0.00518f
+C228 Xout/Xst4/m1_387_990# ref_n 0
+C229 out_p out_n 21.29543f
+C230 out_p Xc_0_6/m1_559_710# 0.0353f
+C231 out_p Xc_0_7/m1_559_710# 0.00257f
+C232 out_p Xh0/ip 0.47754f
+C233 out_p Xh0/in 4.75218f
+C234 out_p Xh1/ip 5.10074f
+C235 out_p Xh1/in 0.6363f
+C236 out_p Xc_5_8_ab/m1_559_710# 0
+C237 out_p Xh2/ip 4.948f
+C238 out_p Xh2/in 0.6363f
+C239 out_p Xh3/ip 0.48229f
+C240 out_p Xh3/in 4.75813f
+C241 out_p Xh4/ip 5.11459f
+C242 out_p Xh4/in 6.76256f
+C243 out_p ref_p 5.23721f
+C244 out_p ref_n 1.36227f
+C245 out_p in_a_n 0.58999f
+C246 out_p in_a_p 0.8006f
+C247 out_p Xc_1_3/m1_559_710# 0
+C248 out_p Xc_1_4/m1_559_710# 0.00257f
+C249 out_p Xc_1_5/m1_559_710# 0
+C250 out_p Xc_1_6/m1_559_710# 0
+C251 out_p Xc_4_8_ab/m1_559_710# 0
+C252 out_p Xc_1_7/m1_559_710# 0.0353f
+C253 out_p Xc_7_8_ab/m1_559_710# 0
+C254 out_n Xc_0_6/m1_559_710# 0
+C255 out_n Xc_0_7/m1_559_710# 0.00202f
+C256 out_n Xh0/ip 4.58762f
+C257 out_n Xh0/in 0.41981f
+C258 out_n Xc_5_8_ba/m1_559_710# 0
+C259 out_n Xh1/ip 0.41008f
+C260 out_n Xh1/in 4.25586f
+C261 out_n Xh2/ip 0.57042f
+C262 out_n Xh2/in 4.26317f
+C263 out_n Xh3/ip 4.59522f
+C264 out_n Xh3/in 0.57716f
+C265 out_n Xh4/ip 0.39834f
+C266 out_n Xh4/in 4.24992f
+C267 out_n ref_p 1.13825f
+C268 out_n ref_n 5.63879f
+C269 out_n Xc_4_8_ba/m1_559_710# 0
+C270 out_n in_a_n 0.88022f
+C271 out_n in_a_p 0.57773f
+C272 out_n Xc_1_3/m1_559_710# 0.0353f
+C273 out_n Xc_1_4/m1_559_710# 0.00202f
+C274 out_n Xc_1_5/m1_559_710# 0.0353f
+C275 out_n Xc_7_8_ba/m1_559_710# 0
+C276 out_n Xc_1_6/m1_559_710# 0.00386f
+C277 out_n Xc_1_7/m1_559_710# 0
+C278 Xc_0_6/m1_559_710# Xh0/ip 0
+C279 Xc_0_6/m1_559_710# Xh0/in 0.00202f
+C280 Xc_0_6/m1_559_710# Xh1/ip 0.00184f
+C281 Xc_0_6/m1_559_710# Xh3/ip 0
+C282 Xc_0_6/m1_559_710# ref_p 0
+C283 Xc_0_7/m1_559_710# Xh1/ip 0
+C284 Xc_0_7/m1_559_710# Xh1/in 0.0353f
+C285 Xc_0_7/m1_559_710# Xh4/ip 0
+C286 Xh0/Xst4/inn ref_p 0.00523f
+C287 Xh0/Xst4/inn ref_n 0
+C288 Xh0/Xst4/inp ref_p 0.0015f
+C289 Xh0/Xst4/m1_387_990# ref_p 0.00518f
+C290 Xh0/Xst4/m1_387_990# ref_n 0
+C291 Xh0/ip Xh0/in 18.68757f
+C292 Xh0/ip Xh1/ip 0.39099f
+C293 Xh0/ip Xh1/in 0.38789f
+C294 Xh0/ip Xh2/ip 0.40974f
+C295 Xh0/ip Xh2/in 0.39669f
+C296 Xh0/ip Xh3/ip 0.39004f
+C297 Xh0/ip Xh3/in 0.38747f
+C298 Xh0/ip Xh4/ip 0.44595f
+C299 Xh0/ip Xh4/in 0.39935f
+C300 Xh0/ip ref_p 1.37478f
+C301 Xh0/ip ref_n 3.80727f
+C302 Xh0/ip in_a_n 3.09055f
+C303 Xh0/ip in_a_p 0.53249f
+C304 Xh0/ip Xc_1_3/m1_559_710# 0
+C305 Xh0/in Xh1/ip 6.50854f
+C306 Xh0/in Xh1/in 0.39123f
+C307 Xh0/in Xh2/ip 0.39325f
+C308 Xh0/in Xh2/in 0.38636f
+C309 Xh0/in Xh3/ip 0.3887f
+C310 Xh0/in Xh3/in 0.38614f
+C311 Xh0/in Xh4/ip 0.98615f
+C312 Xh0/in Xh4/in 0.45226f
+C313 Xh0/in vbias_ref 0.02501f
+C314 Xh0/in ref_p 4.16357f
+C315 Xh0/in ref_n 0.61352f
+C316 Xh0/in in_a_n 0.4406f
+C317 Xh0/in in_a_p 2.69841f
+C318 Xc_5_8_ba/m1_559_710# Xh2/ip 0
+C319 Xh1/Xst4/inn ref_p 0.00523f
+C320 Xh1/Xst4/inn ref_n 0
+C321 Xh1/Xst4/inp ref_p 0.0015f
+C322 Xh1/Xst4/m1_387_990# ref_p 0.00518f
+C323 Xh1/Xst4/m1_387_990# ref_n 0
+C324 Xh1/ip Xh1/in 17.51847f
+C325 Xh1/ip Xh2/ip 0.38841f
+C326 Xh1/ip Xh2/in 0.39717f
+C327 Xh1/ip Xh3/ip 0.45119f
+C328 Xh1/ip Xh3/in 0.38902f
+C329 Xh1/ip Xh4/ip 0.38443f
+C330 Xh1/ip Xh4/in 0.38489f
+C331 Xh1/ip ref_p 1.75558f
+C332 Xh1/ip ref_n 3.33749f
+C333 Xh1/ip Xc_4_8_ba/m1_559_710# 0
+C334 Xh1/ip in_a_n 2.86969f
+C335 Xh1/ip in_a_p 0.54589f
+C336 Xh1/ip Xc_1_3/m1_559_710# 0
+C337 Xh1/ip Xc_1_4/m1_559_710# 0
+C338 Xh1/in Xh2/ip 6.50352f
+C339 Xh1/in Xh2/in 0.39889f
+C340 Xh1/in Xh3/ip 0.65656f
+C341 Xh1/in Xh3/in 0.44586f
+C342 Xh1/in Xh4/ip 0.40302f
+C343 Xh1/in Xh4/in 0.40081f
+C344 Xh1/in ref_p 3.02917f
+C345 Xh1/in ref_n 0.58424f
+C346 Xh1/in in_a_n 1.04956f
+C347 Xh1/in in_a_p 2.3896f
+C348 Xh1/in Xc_1_3/m1_559_710# 0.00202f
+C349 Xh1/in Xc_4_8_ab/m1_559_710# 0
+C350 Xh2/Xst4/inn ref_p 0.00523f
+C351 Xh2/Xst4/inn ref_n 0
+C352 Xh2/Xst4/inn in_a_p 0
+C353 Xh2/Xst4/inp ref_p 0.0015f
+C354 Xh2/Xst4/m1_387_990# ref_p 0.00518f
+C355 Xh2/Xst4/m1_387_990# ref_n 0
+C356 Xh2/ip Xh2/in 16.38517f
+C357 Xh2/ip Xh3/ip 0.38539f
+C358 Xh2/ip Xh3/in 0.3929f
+C359 Xh2/ip Xh4/ip 0.38466f
+C360 Xh2/ip Xh4/in 0.38489f
+C361 Xh2/ip ref_p 0.65213f
+C362 Xh2/ip ref_n 2.49233f
+C363 Xh2/ip in_a_n 0.54589f
+C364 Xh2/ip in_a_p 3.83041f
+C365 Xh2/ip Xc_1_3/m1_559_710# 0.00184f
+C366 Xh2/ip Xc_1_4/m1_559_710# 0
+C367 Xh2/ip Xc_1_5/m1_559_710# 0
+C368 Xh2/in Xh3/ip 6.50338f
+C369 Xh2/in Xh3/in 0.39669f
+C370 Xh2/in Xh4/ip 0.39156f
+C371 Xh2/in Xh4/in 0.39183f
+C372 Xh2/in ref_p 2.2255f
+C373 Xh2/in ref_n 0.57664f
+C374 Xh2/in in_a_n 2.38529f
+C375 Xh2/in in_a_p 1.31782f
+C376 Xh2/in Xc_1_4/m1_559_710# 0.0353f
+C377 Xh2/in Xc_1_5/m1_559_710# 0.00202f
+C378 Xh3/Xst4/inn ref_p 0.00523f
+C379 Xh3/Xst4/inn ref_n 0.00445f
+C380 Xh3/Xst4/inp ref_p 0.0015f
+C381 Xh3/Xst4/m1_387_990# ref_p 0.00538f
+C382 Xh3/Xst4/m1_387_990# ref_n 0
+C383 Xh3/ip Xh3/in 15.19728f
+C384 Xh3/ip Xh4/ip 0.38798f
+C385 Xh3/ip Xh4/in 0.38789f
+C386 Xh3/ip ref_p 0.66573f
+C387 Xh3/ip ref_n 2.31277f
+C388 Xh3/ip in_a_n 0.87815f
+C389 Xh3/ip in_a_p 2.30356f
+C390 Xh3/ip Xc_1_6/m1_559_710# 0.0353f
+C391 Xh3/ip Xc_1_7/m1_559_710# 0
+C392 Xh3/in Xh4/ip 6.50079f
+C393 Xh3/in Xh4/in 0.38997f
+C394 Xh3/in ref_p 1.8794f
+C395 Xh3/in ref_n 0.5601f
+C396 Xh3/in in_a_n 3.17217f
+C397 Xh3/in in_a_p 0.45765f
+C398 Xh3/in Xc_1_5/m1_559_710# 0.00184f
+C399 Xh3/in Xc_1_6/m1_559_710# 0
+C400 Xh3/in Xc_1_7/m1_559_710# 0.00202f
+C401 Xh4/Xst4/inn ref_p 0.01105f
+C402 Xh4/Xst4/inn ref_n 0
+C403 Xh4/Xst4/inp ref_p 0.0015f
+C404 Xh4/Xst4/m1_387_990# ref_p 0.00518f
+C405 Xh4/Xst4/m1_387_990# ref_n 0
+C406 Xh4/ip Xh4/in 15.3683f
+C407 Xh4/ip ref_p 1.90695f
+C408 Xh4/ip ref_n 0.6395f
+C409 Xh4/ip in_a_n 1.59381f
+C410 Xh4/ip in_a_p 1.05445f
+C411 Xh4/ip Xc_7_8_ba/m1_559_710# 0
+C412 Xh4/ip Xc_1_7/m1_559_710# 0.00184f
+C413 Xh4/in ref_p 0.6645f
+C414 Xh4/in ref_n 2.53561f
+C415 Xh4/in in_a_n 0.4082f
+C416 Xh4/in in_a_p 1.31472f
+C417 Xh4/in Xc_7_8_ab/m1_559_710# 0
+C418 vbias_ref ref_p 0.00424f
+C419 vbias_ref ref_n 0
+C420 Xref/Xst4/inn ref_p 0.00523f
+C421 Xref/Xst4/inn ref_n 0
+C422 Xref/Xst4/inp ref_p 0.0015f
+C423 Xref/Xst4/m1_387_990# ref_p 0.00518f
+C424 Xref/Xst4/m1_387_990# ref_n 0
+C425 ref_p ref_n 15.55595f
+C426 ref_p in_a_n 0.52292f
+C427 ref_p in_a_p 0.52347f
+C428 ref_n in_a_n 0.51808f
+C429 ref_n in_a_p 6.62939f
+C430 in_a_n in_a_p 8.94786f
+C431 in_a_n Xc_1_5/m1_559_710# 0
+C432 in_a_n Xc_1_6/m1_559_710# 0
+C433 in_a_p Xc_1_3/m1_559_710# 0
+C434 in_a_p Xc_1_4/m1_559_710# 0
+C435 in_a_p Xc_1_7/m1_559_710# 0
+C436 Xc_7_8_ab/m1_559_710# vss -0.18119f
+C437 Xc_1_7/m1_559_710# vss -0.18119f
+C438 Xc_4_8_ab/m1_559_710# vss -0.18119f
+C439 Xc_1_6/m1_559_710# vss -0.18119f
+C440 Xc_7_8_ba/m1_559_710# vss -0.18119f
+C441 Xc_1_5/m1_559_710# vss -0.18119f
+C442 Xc_1_4/m1_559_710# vss -0.18119f
+C443 Xc_1_3/m1_559_710# vss -0.18119f
+C444 in_a_p vss 3.47417f
+C445 in_a_n vss 6.7161f
+C446 Xc_4_8_ba/m1_559_710# vss -0.18119f
+C447 ref_n vss 6.19376f
+C448 ref_p vss 4.64045f
+C449 Xref/Xst4/m1_387_990# vss -0.56288f
+C450 Xref/Xst4/inp vss -1.24943f
+C451 Xref/Xst4/inn vss -1.6882f
+C452 Xref/Xst3/m1_387_990# vss -0.56288f
+C453 vbias_ref vss -2.94908f
+C454 Xref/qp vss -1.23562f
+C455 Xref/qn vss -1.70024f
+C456 Xref/Xst2/m1_387_990# vss -0.56288f
+C457 Xref/Xst2/inp vss -1.24341f
+C458 Xref/Xst2/inn vss -1.54586f
+C459 Xref/Xst1/m1_387_990# vss -0.56288f
+C460 Xh4/in vss 1.11558f
+C461 Xh4/ip vss 0.68683f
+C462 Xh4/Xst4/m1_387_990# vss -0.56288f
+C463 Xh4/Xst4/inp vss -1.24867f
+C464 Xh4/Xst4/inn vss -1.68744f
+C465 Xh4/Xst3/m1_387_990# vss -0.56288f
+C466 Xh4/qp vss -1.23486f
+C467 Xh4/qn vss -1.69948f
+C468 Xh4/Xst2/m1_387_990# vss -0.56288f
+C469 Xh4/Xst2/inp vss -1.24233f
+C470 Xh4/Xst2/inn vss -1.51227f
+C471 Xh4/Xst1/m1_387_990# vss -0.56206f
+C472 Xh3/in vss 1.17589f
+C473 Xh3/ip vss 1.1692f
+C474 Xh3/Xst4/m1_387_990# vss -0.56288f
+C475 Xh3/Xst4/inp vss -1.24867f
+C476 Xh3/Xst4/inn vss -1.68744f
+C477 Xh3/Xst3/m1_387_990# vss -0.56288f
+C478 Xh3/qp vss -1.23486f
+C479 Xh3/qn vss -1.69948f
+C480 Xh3/Xst2/m1_387_990# vss -0.56288f
+C481 Xh3/Xst2/inp vss -1.24233f
+C482 Xh3/Xst2/inn vss -1.51227f
+C483 Xh3/Xst1/m1_387_990# vss -0.56206f
+C484 Xh2/in vss 1.66576f
+C485 Xh2/ip vss 1.3003f
+C486 Xh2/Xst4/m1_387_990# vss -0.56288f
+C487 Xh2/Xst4/inp vss -1.24867f
+C488 Xh2/Xst4/inn vss -1.68744f
+C489 Xh2/Xst3/m1_387_990# vss -0.56288f
+C490 Xh2/qp vss -1.23486f
+C491 Xh2/qn vss -1.69948f
+C492 Xh2/Xst2/m1_387_990# vss -0.56288f
+C493 Xh2/Xst2/inp vss -1.24233f
+C494 Xh2/Xst2/inn vss -1.51227f
+C495 Xh2/Xst1/m1_387_990# vss -0.56206f
+C496 Xc_5_8_ab/m1_559_710# vss -0.18119f
+C497 Xh1/in vss 1.95283f
+C498 Xh1/ip vss 1.51951f
+C499 Xh1/Xst4/m1_387_990# vss -0.56288f
+C500 Xh1/Xst4/inp vss -1.24867f
+C501 Xh1/Xst4/inn vss -1.68744f
+C502 Xh1/Xst3/m1_387_990# vss -0.56288f
+C503 Xh1/qp vss -1.23486f
+C504 Xh1/qn vss -1.69948f
+C505 Xh1/Xst2/m1_387_990# vss -0.56288f
+C506 Xh1/Xst2/inp vss -1.24233f
+C507 Xh1/Xst2/inn vss -1.51227f
+C508 Xh1/Xst1/m1_387_990# vss -0.56206f
+C509 Xc_5_8_ba/m1_559_710# vss -0.18119f
+C510 Xh0/in vss 1.91303f
+C511 Xh0/ip vss 2.09179f
+C512 Xh0/Xst4/m1_387_990# vss -0.56288f
+C513 Xh0/Xst4/inp vss -1.24867f
+C514 Xh0/Xst4/inn vss -1.68744f
+C515 Xh0/Xst3/m1_387_990# vss -0.56288f
+C516 Xh0/qp vss -1.23486f
+C517 Xh0/qn vss -1.69948f
+C518 Xh0/Xst2/m1_387_990# vss -0.56288f
+C519 Xh0/Xst2/inp vss -1.24233f
+C520 Xh0/Xst2/inn vss -1.51227f
+C521 Xh0/Xst1/m1_387_990# vss -0.56206f
+C522 Xc_0_7/m1_559_710# vss -0.18119f
+C523 Xc_0_6/m1_559_710# vss -0.18119f
+C524 out_n vss 3.18467f
+C525 out_p vss -2.59455f
+C526 Xout/Xst4/m1_387_990# vss -0.56288f
+C527 Xout/Xst4/inp vss -1.24747f
+C528 Xout/Xst4/inn vss -1.68741f
+C529 Xout/Xst3/m1_387_990# vss -0.56288f
+C530 vbias_arr vss -15.05714f
+C531 Xout/qp vss -1.23482f
+C532 Xout/qn vss -1.69945f
+C533 vdd vss -73.3484f
+C534 Xout/Xst2/m1_387_990# vss -0.56288f
+C535 vshil vss -7.45478f
+C536 Xout/Xst2/inp vss -1.24114f
+C537 Xout/Xst2/inn vss -1.51224f
+C538 Xout/Xst1/m1_387_990# vss -0.56206f
+C539 Xc_0_5/m1_559_710# vss -0.18119f
+C540 Xc_0_4/m1_559_710# vss -0.18119f
+C541 Xc_2_7/m1_559_710# vss -0.18129f
+C542 in_b_n vss 6.00372f
+C543 in_b_p vss 7.25009f
+C544 Xc_0_3/m1_559_710# vss -0.18129f
+C545 vk_bias vss 21.87707f
+C546 Xc_2_6/m1_559_710# vss -0.18545f
+C547 Xc_2_5/m1_559_710# vss -0.18119f
+C548 Xc_2_4/m1_559_710# vss -0.18119f
+C549 Xc_6_8_ab/m1_559_710# vss -0.18119f
+C550 Xc_2_3/m1_559_710# vss -0.18119f
+C551 Xc_3_8_ab/m1_559_710# vss -0.18119f
+C552 Xc_6_8_ba/m1_559_710# vss -0.18119f
+C553 Xc_3_8_ba/m1_559_710# vss -0.18119f
+C554 Xc_0_8_ab/m1_559_710# vss -0.18119f
+C555 Xc_0_8_ba/m1_559_710# vss -0.18545f
+.ends
+

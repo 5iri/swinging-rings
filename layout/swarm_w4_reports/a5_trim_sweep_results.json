@@ -1,0 +1,242 @@
+[
+  {
+    "code": 0,
+    "bits": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "C_fF": 24.515,
+    "Tper_ns": 707.518,
+    "f_MHz": 28.2678,
+    "Vpp": 2.2536,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 1,
+    "bits": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "C_fF": 30.945,
+    "Tper_ns": 711.958,
+    "f_MHz": 28.0915,
+    "Vpp": 2.2531,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 2,
+    "bits": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "C_fF": 39.202,
+    "Tper_ns": 720.001,
+    "f_MHz": 27.7777,
+    "Vpp": 2.2512,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 3,
+    "bits": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "C_fF": 45.43,
+    "Tper_ns": 720.001,
+    "f_MHz": 27.7777,
+    "Vpp": 2.252,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 4,
+    "bits": [
+      0,
+      0,
+      1,
+      0
+    ],
+    "C_fF": 55.623,
+    "Tper_ns": 727.142,
+    "f_MHz": 27.5049,
+    "Vpp": 2.2539,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 5,
+    "bits": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "C_fF": 62.052,
+    "Tper_ns": 733.886,
+    "f_MHz": 27.2522,
+    "Vpp": 2.2546,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 6,
+    "bits": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "C_fF": 70.173,
+    "Tper_ns": 740.0,
+    "f_MHz": 27.027,
+    "Vpp": 2.2517,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 7,
+    "bits": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "C_fF": 76.402,
+    "Tper_ns": 744.861,
+    "f_MHz": 26.8506,
+    "Vpp": 2.2561,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 8,
+    "bits": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "C_fF": 89.242,
+    "Tper_ns": 760.0,
+    "f_MHz": 26.3158,
+    "Vpp": 2.2565,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 9,
+    "bits": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "C_fF": 95.671,
+    "Tper_ns": 760.0,
+    "f_MHz": 26.3158,
+    "Vpp": 2.2545,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 10,
+    "bits": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "C_fF": 103.928,
+    "Tper_ns": 764.191,
+    "f_MHz": 26.1715,
+    "Vpp": 2.2571,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 11,
+    "bits": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "C_fF": 110.156,
+    "Tper_ns": 771.076,
+    "f_MHz": 25.9378,
+    "Vpp": 2.2573,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 12,
+    "bits": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "C_fF": 120.176,
+    "Tper_ns": 780.0,
+    "f_MHz": 25.641,
+    "Vpp": 2.255,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 13,
+    "bits": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "C_fF": 126.604,
+    "Tper_ns": 784.996,
+    "f_MHz": 25.4778,
+    "Vpp": 2.2571,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 14,
+    "bits": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "C_fF": 134.727,
+    "Tper_ns": 793.218,
+    "f_MHz": 25.2137,
+    "Vpp": 2.2574,
+    "tran_err": null,
+    "ac_err": null
+  },
+  {
+    "code": 15,
+    "bits": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "C_fF": 140.954,
+    "Tper_ns": 799.999,
+    "f_MHz": 25.0,
+    "Vpp": 2.2561,
+    "tran_err": null,
+    "ac_err": null
+  }
+]

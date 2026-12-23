@@ -1,0 +1,34 @@
+* Reference schematic netlist for Netgen LVS of spi_bit_cell (25 FETs, l=1.0)
+* Pin order matches layout ports: d_in sclk sclkb cs_latch rst_n q_shift cfg_out vdd vss
+.subckt spi_bit_cell d_in sclk sclkb cs_latch rst_n q_shift cfg_out vdd vss
+* rst inverter (rst = ~rst_n)
+Xn_rst rst rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst rst rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* cs inverter (cslb = ~cs_latch)
+Xn_cs cslb cs_latch vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs cslb cs_latch vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* master latch (m <-> mb); TG_M: d_in -> m transparent when sclk=0
+Xn_tM d_in sclkb m vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tM d_in sclk m vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_1 mb m vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1 mb m vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2 m mb vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2 m mb vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM m rst vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+* slave latch (s <-> q_shift); TG_S: mb -> s transparent when sclk=1
+Xn_tS mb sclk s vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS mb sclkb s vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3 q_shift s vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_3 q_shift s vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_4 s q_shift vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4 s q_shift vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS s rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* shadow latch (l <-> cfg_out); TG_L: q_shift -> l transparent when cs_latch=1
+Xn_tL q_shift cs_latch l vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL q_shift cslb l vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5 cfg_out l vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5 cfg_out l vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6 l cfg_out vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6 l cfg_out vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL l rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends spi_bit_cell

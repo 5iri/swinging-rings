@@ -1,0 +1,31 @@
+* NGSPICE file created from diff_delay_cell.ext - technology: sky130A
+
+.subckt diff_delay_cell inp inn outp outn vbias vshil vdd vss
+X0 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X1 m1_387_990# vss m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X2 m1_387_990# vshil vss vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 outn vdd outn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X4 vdd outp outn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X5 vdd outp outp vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X6 outp outp vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X7 outp vdd outp vdd sky130_fd_pr__pfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X8 outp outn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X9 outn outn vdd vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X10 vdd outn outn vdd sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X11 outn inp m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X12 m1_387_990# inn outp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X13 m1_387_990# vss m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=0.0725 ps=0.79 w=0.5 l=0.5
+X14 m1_387_990# inn outp vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X15 outn inp m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X16 m1_387_990# inp outn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X17 m1_387_990# vss m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.145 ps=1.58 w=0.5 l=0.5
+X18 outp inn m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X19 outp inn m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X20 m1_387_990# inp outn vss sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X21 vss vbias m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X22 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.087 ps=0.89 w=0.6 l=0.8
+X23 m1_387_990# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X24 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.174 ps=1.78 w=0.6 l=0.8
+X25 vss vbias m1_387_990# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X26 m1_387_990# vbias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+.ends

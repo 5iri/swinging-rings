@@ -1,0 +1,32 @@
+{
+ "ferro_-40": {
+  "rc": 0,
+  "wall_s": 22.6,
+  "fshil_MHz": 11.919
+ },
+ "maxcut_-40": {
+  "rc": 0,
+  "wall_s": 23.4,
+  "fshil_MHz": 11.919
+ },
+ "ferro_27": {
+  "rc": 0,
+  "wall_s": 27.2,
+  "fshil_MHz": 54.9451
+ },
+ "maxcut_27": {
+  "rc": 0,
+  "wall_s": 26.5,
+  "fshil_MHz": 54.9451
+ },
+ "ferro_85": {
+  "rc": 0,
+  "wall_s": 29.1,
+  "fshil_MHz": 90.9091
+ },
+ "maxcut_85": {
+  "rc": 0,
+  "wall_s": 28.3,
+  "fshil_MHz": 90.9091
+ }
+}

@@ -1,0 +1,41 @@
+* Reference schematic netlist for phase_sense_dff_v2 LVS (W4 A3).
+* True rising-edge master-slave DFF: 7-FET diff sense + master CINV
+* (transparent clk=0) + master latch + slave CINV (transparent clk=1)
+* + slave latch + q/qn buffers = 27 FETs.
+* Positional pin order: ip in clk vbias q qn vdd vss (matches GDS ports).
+.subckt phase_sense_dff_v2 ip in clk vbias q qn vdd vss
+* --- 7-FET differential sense front-end ---
+Xdi1 di ip tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdi2 dq in tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdt tail_s vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xcm1 di di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xcm2 dq di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xse1 sout dq vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15
+Xse2 sout dq vss vss sky130_fd_pr__nfet_01v8 w=1 l=0.15
+* --- clock inverter ---
+Xckp clkn clk vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xckn clkn clk vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.15
+* --- master CINV (transparent when clk=0) : sout -> mm ---
+Xmpt mm_a clk vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xmpm mm sout mm_a vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xmnm mm sout mm_b vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xmnb mm_b clkn vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+* --- master latch: mm -> mmb forward, mmb -> mm weak feedback ---
+Xmfp mmb mm vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xmfn mmb mm vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xmwp mm mmb vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xmwn mm mmb vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+* --- slave CINV (transparent when clk=1) : mmb -> ss ---
+Xspt ss_a clkn vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xspm ss mmb ss_a vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xsnm ss mmb ss_b vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xsnb ss_b clk vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+* --- slave latch: ss -> q forward, q -> ss weak feedback ---
+Xsfp q ss vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xsfn q ss vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xswp ss q vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xswn ss q vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+* --- qn output inverter ---
+Xqnp qn q vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xqnn qn q vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+.ends phase_sense_dff_v2

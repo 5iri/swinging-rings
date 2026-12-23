@@ -1,0 +1,59 @@
+* Independent layout references. Dimensions in micrometres.
+* Both versions drive a 5 fF test load from the same ring tap.
+.subckt clock_read n q vdd vss
+Xn q n vss vss sky130_fd_pr__nfet_01v8 w=.42 l=.75
+Xp q n vdd vdd sky130_fd_pr__pfet_01v8 w=.84 l=.15
+.ends clock_read
+
+.subckt fixed_cell tick q vk vdd vss vb
+Xring p n qp qn vb vss vdd vss diff_ring_osc4_core
+Xread n q vdd vss clock_read
+Xin tick tickb vdd vss phase_inv
+Xab n tick common vss sky130_fd_pr__nfet_01v8 w=.8 l=.5
+Xba p tickb common vss sky130_fd_pr__nfet_01v8 w=.8 l=.5
+Xtail common vk vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=.8
+.ends fixed_cell
+
+* Only the incoming pulses, power and reset drive this circuit.
+* vb and hold are internal measurement points.
+.subckt speed_cell tick q rst vdd vss vb hold
+Xring p n qp qn vb vss vdd vss diff_ring_osc4_core
+Xread n q vdd vss clock_read
+
+* Reset charges the plate through five series strips, then disconnects.
+Xstart1 rst r1 vss sky130_fd_pr__res_high_po_0p35 l=16
+Xstart2 r1 r2 vss sky130_fd_pr__res_high_po_0p35 l=16
+Xstart3 r2 r3 vss sky130_fd_pr__res_high_po_0p35 l=16
+Xstart4 r3 r4 vss sky130_fd_pr__res_high_po_0p35 l=16
+Xstart5 r4 bias vss sky130_fd_pr__res_high_po_0p35 l=16
+Xb0 bias bias vss vss sky130_fd_pr__nfet_01v8 w=0.84 l=0.17
+Xb1 bias bias vss vss sky130_fd_pr__nfet_01v8 w=0.84 l=0.17
+Xb2 bias bias vss vss sky130_fd_pr__nfet_01v8 w=0.84 l=0.17
+Xb3 bias bias vss vss sky130_fd_pr__nfet_01v8 w=0.84 l=0.17
+Xpre hold rst bias vss sky130_fd_pr__nfet_01v8 w=3 l=.15
+
+* Compare the delayed input with a sloping copy of the actual output.
+Xin tick tickb vdd vss phase_inv
+Xri1 tickb i1 vss sky130_fd_pr__res_xhigh_po_0p35 l=13.5
+Xri2 i1 i2 vss sky130_fd_pr__res_xhigh_po_0p35 l=13.5
+Xri3 i2 delayed vss sky130_fd_pr__res_xhigh_po_0p35 l=13.5
+Xci delayed vss sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+Xedge delayed send vdd vss phase_inv
+Xback send track vdd vss phase_inv
+Xout q qb vdd vss phase_inv
+Xro1 qb o1 vss sky130_fd_pr__res_xhigh_po_0p35 l=14
+Xro2 o1 o2 vss sky130_fd_pr__res_xhigh_po_0p35 l=14
+Xro3 o2 ramp vss sky130_fd_pr__res_xhigh_po_0p35 l=14
+Xco ramp vss sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+
+* A short pull on the quadrature tap helps the ring start.
+Xup mid tickb vdd vdd sky130_fd_pr__pfet_01v8 w=.42 l=.15
+Xtap qn send mid vdd sky130_fd_pr__pfet_01v8 w=.42 l=.15
+
+* A late output leaves more charge at sample, speeding the ring up.
+* If tick stays low, Xsend opens. Xstore keeps the learned voltage.
+Xtrack ramp sample track send vdd vss phase_tg
+Xsend sample vb send track vdd vss phase_tg
+Xlead vb hold vss sky130_fd_pr__res_xhigh_po_0p35 l=16
+Xstore hold vss sky130_fd_pr__cap_mim_m3_1 w=28 l=28
+.ends speed_cell

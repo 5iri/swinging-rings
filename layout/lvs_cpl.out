@@ -1,0 +1,44 @@
+
+Circuit 1 cell sky130_fd_pr__nfet_01v8 and Circuit 2 cell sky130_fd_pr__nfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_01v8         |Circuit 2: sky130_fd_pr__nfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_01v8 and sky130_fd_pr__nfet_01v8 are equivalent.
+
+Class coupler_gm_1way (0):  Merged 4 parallel devices.
+Class coupler_gm_1way (1):  Merged 1 parallel devices.
+Subcircuit summary:
+Circuit 1: coupler_gm_1way                 |Circuit 2: coupler_gm_1way                 
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (10->6)            |sky130_fd_pr__nfet_01v8 (7->6)             
+Number of devices: 6                       |Number of devices: 6                       
+Number of nets: 7                          |Number of nets: 7                          
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: coupler_gm_1way                 |Circuit 2: coupler_gm_1way                 
+-------------------------------------------|-------------------------------------------
+vss                                        |vss                                        
+in_a                                       |in_a                                       
+ip_a                                       |ip_a                                       
+vk_bias                                    |vk_bias                                    
+ip_b                                       |ip_b                                       
+in_b                                       |in_b                                       
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes coupler_gm_1way and coupler_gm_1way are equivalent.
+
+Final result: Circuits match uniquely.
+.

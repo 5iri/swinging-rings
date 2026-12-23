@@ -1,0 +1,33 @@
+* NGSPICE file created from dummy_load_cell.ext - technology: sky130A
+
+.subckt dummy_load_cell p n vss
+X0 Dswapped/m1_559_710# n n vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X1 n vss n vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X2 p vss p vss sky130_fd_pr__nfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 p p Dswapped/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X4 vss vss Dswapped/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X5 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.087 ps=0.89 w=0.6 l=0.8
+X6 Dswapped/m1_559_710# vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X7 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.174 ps=1.78 w=0.6 l=0.8
+X8 vss vss Dswapped/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X9 Dswapped/m1_559_710# vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X10 Dstraight/m1_559_710# p p vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=5.74 as=0.928 ps=8.72 w=0.8 l=0.5
+X11 p vss p vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X12 n vss n vss sky130_fd_pr__nfet_01v8 ad=0.928 pd=8.72 as=0 ps=0 w=0.8 l=0.5
+X13 n n Dstraight/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X14 vss vss Dstraight/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=1.74 pd=17.8 as=0 ps=0 w=0.6 l=0.8
+X15 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X16 Dstraight/m1_559_710# vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X17 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X18 vss vss Dstraight/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X19 Dstraight/m1_559_710# vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+C0 Dswapped/m1_559_710# p 0.17747f
+C1 Dswapped/m1_559_710# n 0.18703f
+C2 p Dstraight/m1_559_710# 0.1869f
+C3 p n 5.38748f
+C4 Dstraight/m1_559_710# n 0.17538f
+C5 n vss 9.29301f
+C6 Dstraight/m1_559_710# vss 0.80554f ; **FLOATING
+C7 p vss 9.45666f
+C8 Dswapped/m1_559_710# vss 0.80142f ; **FLOATING
+.ends

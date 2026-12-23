@@ -1,0 +1,61 @@
+* NGSPICE file created from rst_pi2_cell.ext - technology: sky130A
+
+.subckt sky130_fd_pr__nfet_01v8_4SDP88 a_n33_n257# a_n83_n169# a_25_n169# VSUBS
+X0 a_25_n169# a_n33_n257# a_n83_n169# VSUBS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.25
+C0 a_n33_n257# a_n83_n169# 0.04325f
+C1 a_n33_n257# a_25_n169# 0.04325f
+C2 a_n83_n169# a_25_n169# 0.27148f
+C3 a_25_n169# VSUBS 0.19016f
+C4 a_n83_n169# VSUBS 0.19016f
+C5 a_n33_n257# VSUBS 0.18428f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_2XB4JQ a_n33_n461# a_n83_n364# a_25_n364# w_n119_n464#
++ VSUBS
+X0 a_25_n364# a_n33_n461# a_n83_n364# w_n119_n464# sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.25
+C0 w_n119_n464# a_n33_n461# 0.07159f
+C1 w_n119_n464# a_n83_n364# 0.05974f
+C2 w_n119_n464# a_25_n364# 0.05974f
+C3 a_n33_n461# a_n83_n364# 0.08402f
+C4 a_n33_n461# a_25_n364# 0.08402f
+C5 a_n83_n364# a_25_n364# 0.54096f
+C6 a_25_n364# VSUBS 0.30807f
+C7 a_n83_n364# VSUBS 0.30807f
+C8 a_n33_n461# VSUBS 0.1201f
+C9 w_n119_n464# VSUBS 0.68687f
+.ends
+
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+XXn2_strip rst in ref_qn vss sky130_fd_pr__nfet_01v8_4SDP88
+XXn1_strip rst ip ref_qp vss sky130_fd_pr__nfet_01v8_4SDP88
+XXp2_strip rstb in ref_qn vdd vss sky130_fd_pr__pfet_01v8_2XB4JQ
+XXp1_strip rstb ip ref_qp vdd vss sky130_fd_pr__pfet_01v8_2XB4JQ
+C0 rst vdd 0.03092f
+C1 rst rstb 0.08065f
+C2 rst in 0.05457f
+C3 rst ref_qn 0.01086f
+C4 rst ip 0.02208f
+C5 rst ref_qp 0.43503f
+C6 vdd rstb 0.38397f
+C7 vdd in 0.58587f
+C8 vdd ref_qn 0.34481f
+C9 vdd ip 0.32561f
+C10 vdd ref_qp 0.41199f
+C11 rstb in 0.16809f
+C12 rstb ref_qn 0.14243f
+C13 rstb ip 0.15936f
+C14 rstb ref_qp 0.16128f
+C15 in ref_qn 0.26794f
+C16 in ip 0
+C17 in ref_qp 0.17464f
+C18 ref_qn ref_qp 0
+C19 ip ref_qp 0.31391f
+C20 ref_qp vss -0.12592f
+C21 ip vss 0.01761f
+C22 ref_qn vss 0.10019f
+C23 in vss -0.21579f
+C24 rstb vss 0.37972f
+C25 vdd vss 6.28269f
+C26 rst vss 0.66734f
+.ends
+

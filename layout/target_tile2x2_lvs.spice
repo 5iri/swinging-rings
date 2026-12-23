@@ -1,0 +1,152 @@
+* Target 2x2 Kuramoto tile (golden Netgen LVS reference for Wave 3)
+* 4x mim_ring_osc4 (4x mim_delay_cell with MIM w=2 l=6 + rst_pi2_cell)
+* 6x tile_edge_cell (bidirectional signed +1/0/-1, en_p/en_n, from 1-way gm blocks)
+* 4x dummy_load_cell (P/N-balanced degree placeholders)
+* 1x ps_acshil_drv (open-loop quadrant driver from buffered REF 2f0 clock)
+* 4x phase_sense_dff (diff sense + clocked DFF readout)
+* Pure SKY130A transistors + cap_mim_m3_1. No behavioral elements.
+
+* ---------- MIM delay cell (diff pair + diode + xcouple + tail + SHIL + AC MIM) ----------
+.subckt mim_delay_cell inp inn outp outn vbias vshil_dc shil_ac vdd vss
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xshil tail vshil_dc vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+* AC-MIM injection cap from quadrant driver wave to tail node
+Xac shil_ac tail sky130_fd_pr__cap_mim_m3_1 w=2 l=6
+* Differential MIM load (post-layout realistic)
+Xload outp outn sky130_fd_pr__cap_mim_m3_1 w=2 l=6
+.ends mim_delay_cell
+
+* ---------- Quadrature reset cell (matches layout/ref_rst_pi2_cell_lvs.spice) ----------
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+Xrst_np ip rst  ref_qp vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pp ip rstb ref_qp vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+Xrst_nn in rst  ref_qn vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pn in rstb ref_qn vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+.ends rst_pi2_cell
+
+* ---------- MIM ring osc (4 stages + rst) ----------
+.subckt mim_ring_osc4 ip in qp qn vbias vshil_dc shil_ac rst rstb ref_qp ref_qn vdd vss
+Xst1 ip   in   s1p  s1n  vbias vshil_dc shil_ac vdd vss mim_delay_cell
+Xst2 s1p  s1n  qp   qn   vbias vshil_dc shil_ac vdd vss mim_delay_cell
+Xst3 qp   qn   s3p  s3n  vbias vshil_dc shil_ac vdd vss mim_delay_cell
+Xst4 s3p  s3n  in   ip   vbias vshil_dc shil_ac vdd vss mim_delay_cell
+Xrst ip in ref_qp ref_qn rst rstb vdd vss rst_pi2_cell
+.ends mim_ring_osc4
+
+* ---------- 1-way gm primitives (abutted building blocks) ----------
+.subckt coupler_gm_1way_p ip_a in_a ip_b in_b tail_bias vss
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xtab tab tail_bias vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+.ends coupler_gm_1way_p
+.subckt coupler_gm_1way_m ip_a in_a ip_b in_b tail_bias vss
+Xab1 ip_b ip_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xab2 in_b in_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xtab tab tail_bias vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+.ends coupler_gm_1way_m
+
+* ---------- Reciprocal signed tile edge (+1/0/-1, en_p/en_n, cascode-enabled) ----------
+* en_p=1.8 selects +K (in-phase), en_n=1.8 selects -K (anti-phase), 0/0 = OFF (matched cap)
+.subckt tile_edge_cell ip_a in_a ip_b in_b en_p en_n vk_bias vdd vss
+* +K bidirectional (A->B and B->A), cascode: bias FET (vk) over enable FET (en_p)
+Xp1 in_b ip_a tpab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xp2 ip_b in_a tpab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xpb tpab vk_bias mpab vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+Xpe mpab en_p vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.5
+Xp3 in_a ip_b tpba vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xp4 ip_a in_b tpba vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xpb2 tpba vk_bias mpba vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+Xpe2 mpba en_p vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.5
+* -K bidirectional, enabled by en_n
+Xm1 ip_b ip_a tmab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xm2 in_b in_a tmab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xmb tmab vk_bias mmab vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+Xme mmab en_n vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.5
+Xm3 ip_a ip_b tmba vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xm4 in_a in_b tmba vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xmb2 tmba vk_bias mmba vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+Xme2 mmba en_n vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.5
+.ends tile_edge_cell
+
+* ---------- P/N-balanced dummy load (OFF-edge capacitance match, zero DC) ----------
+.subckt dummy_load_cell ip in vk_bias vdd vss
+Xd1 in ip td vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xd2 ip in td vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdt td vss vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+.ends dummy_load_cell
+
+* ---------- Local quadrant AC-MIM SHIL driver (open-loop, fed from ref_clk 2f0) ----------
+* ref_clk = rail-to-rail buffered 2f0 reference; wave drives 16 MIM caps in rings
+.subckt ps_acshil_drv ref_clk wave vdd vss
+Xb1 mid ref_clk vdd vdd sky130_fd_pr__pfet_01v8 w=6 l=0.15
+Xn1 mid ref_clk vss vss sky130_fd_pr__nfet_01v8 w=3 l=0.15
+Xb2 wave mid vdd vdd sky130_fd_pr__pfet_01v8 w=24 l=0.15
+Xn2 wave mid vss vss sky130_fd_pr__nfet_01v8 w=12 l=0.15
+.ends ps_acshil_drv
+
+* ---------- Differential phase-sense + clocked DFF readout ----------
+.subckt phase_sense_dff ip in clk q qn vbias vdd vss
+* diff-to-single-ended sense (NMOS in, PMOS mirror, inverter)
+Xdi1 di ip tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdi2 dq in tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdt tail_s vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xcm1 di di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xcm2 dq di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xse1 sout dq vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15
+Xse2 sout dq vss vss sky130_fd_pr__nfet_01v8 w=1 l=0.15
+* clocked D-latch: clocked inverter (no TG charge sharing) + static latch + output
+* CINV: sout -> mid (inverting, enabled high)
+Xci_ptop mid_a clk_n vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xci_pmid mid sout mid_a vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xci_nmid mid sout mid_b vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xci_nbot mid_b clk vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+Xinv_clk clk_n clk vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xinv_clkn clk_n clk vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.15
+Xl1 latch mid vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xl2 latch mid vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xl3 mid latch vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xl4 mid latch vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xo1 q latch vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xo2 q latch vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xob1 qn q vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xob2 qn q vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+.ends phase_sense_dff
+
+* ---------- Top: target 2x2 tile ----------
+* K4 graph: nodes 00,10,01,11; edges E0..E5 (complete graph)
+* en_p/en_n per edge: code +1 => en_p=1.8,en_n=0; code -1 => en_p=0,en_n=1.8; 0 => 0,0
+.subckt target_tile2x2 vdd vss vbias vshil_dc vk_bias
++ enp0 enn0 enp1 enn1 enp2 enn2 enp3 enn3 enp4 enn4 enp5 enn5
++ rst rstb ref_qp ref_qn ref_clk dff_clk
++ q0 q0n q1 q1n q2 q2n q3 q3n
++ shil_wave
+X00 n00_p n00_n n00_qp n00_qn vbias vshil_dc shil_wave rst rstb ref_qp ref_qn vdd vss mim_ring_osc4
+X10 n10_p n10_n n10_qp n10_qn vbias vshil_dc shil_wave rst rstb ref_qp ref_qn vdd vss mim_ring_osc4
+X01 n01_p n01_n n01_qp n01_qn vbias vshil_dc shil_wave rst rstb ref_qp ref_qn vdd vss mim_ring_osc4
+X11 n11_p n11_n n11_qp n11_qn vbias vshil_dc shil_wave rst rstb ref_qp ref_qn vdd vss mim_ring_osc4
+* 6 K4 edges (bidirectional, reciprocal)
+Xe0 n00_p n00_n n10_p n10_n enp0 enn0 vk_bias vdd vss tile_edge_cell
+Xe1 n10_p n10_n n11_p n11_n enp1 enn1 vk_bias vdd vss tile_edge_cell
+Xe2 n11_p n11_n n01_p n01_n enp2 enn2 vk_bias vdd vss tile_edge_cell
+Xe3 n01_p n01_n n00_p n00_n enp3 enn3 vk_bias vdd vss tile_edge_cell
+Xe4 n00_p n00_n n11_p n11_n enp4 enn4 vk_bias vdd vss tile_edge_cell
+Xe5 n10_p n10_n n01_p n01_n enp5 enn5 vk_bias vdd vss tile_edge_cell
+* P/N-balanced dummy placeholders (degree equalization, OFF)
+Xd0 n00_p n00_n vk_bias vdd vss dummy_load_cell
+Xd1 n10_p n10_n vk_bias vdd vss dummy_load_cell
+Xd2 n01_p n01_n vk_bias vdd vss dummy_load_cell
+Xd3 n11_p n11_n vk_bias vdd vss dummy_load_cell
+* Local quadrant SHIL driver (open-loop from buffered REF 2f0)
+Xshil ref_clk shil_wave vdd vss ps_acshil_drv
+* 4x phase-sense + clocked DFF readout (I-rail sense vs ref)
+Xs0 n00_p n00_n dff_clk q0 q0n vbias vdd vss phase_sense_dff
+Xs1 n10_p n10_n dff_clk q1 q1n vbias vdd vss phase_sense_dff
+Xs2 n01_p n01_n dff_clk q2 q2n vbias vdd vss phase_sense_dff
+Xs3 n11_p n11_n dff_clk q3 q3n vbias vdd vss phase_sense_dff
+.ends target_tile2x2

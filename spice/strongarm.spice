@@ -1,0 +1,18 @@
+* Based on Fig. 1b of B. Razavi, The StrongARM Latch (2015).
+* StrongARM latch. Both sides drive equal inverter loads.
+* a > b discharges p, then x. Read q after regeneration.
+.subckt sense a b ck q qb dd ss params: wa=8 wb=8
+Xt t ck ss ss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+Xa p a t ss sky130_fd_pr__nfet_01v8 w={wa} l=0.5
+Xb n b t ss sky130_fd_pr__nfet_01v8 w={wb} l=0.5
+Xnp x y p ss sky130_fd_pr__nfet_01v8 w=1.2 l=0.15
+Xnn y x n ss sky130_fd_pr__nfet_01v8 w=1.2 l=0.15
+Xpp x y dd dd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15
+Xpn y x dd dd sky130_fd_pr__pfet_01v8 w=1.2 l=0.15
+Xrp p ck dd dd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+Xrn n ck dd dd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+Xrx x ck dd dd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+Xry y ck dd dd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+Xip x q dd ss phase_inv
+Xin y qb dd ss phase_inv
+.ends sense

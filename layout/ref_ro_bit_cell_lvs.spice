@@ -1,0 +1,39 @@
+* Reference schematic netlist for Netgen LVS of ro_bit_cell (31 FETs, flat).
+* = spi_bit_cell core (25 FETs, shadow tied off via cs_latch=vss) + 2:1 mux (6 FETs).
+* Pin order matches layout ports: d_par s_in par_load sclk sclkb rst_n q_out vdd vss
+* Internal: mx (mux output = core d_in), cfg_nc (core shadow output, NC documented).
+.subckt ro_bit_cell d_par s_in par_load sclk sclkb rst_n q_out vdd vss
+* --- 2:1 mux ---
+Xn_mpl plb par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl plb par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1 mx par_load d_par vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1 mx plb d_par vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2 mx plb s_in vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2 mx par_load s_in vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- core master-slave DFF (from ref_bit_cell, d_in->mx, cs tied vss) ---
+Xn_rst rst rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst rst rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs cslb vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs cslb vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM mx sclkb m vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM mx sclk m vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1 mb m vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1 mb m vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2 m mb vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2 m mb vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM m rst vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS mb sclk s vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS mb sclkb s vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3 q_out s vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3 q_out s vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4 s q_out vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4 s q_out vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS s rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL q_out vss l vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL q_out cslb l vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5 cfg_nc l vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5 cfg_nc l vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6 l cfg_nc vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6 l cfg_nc vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL l rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends ro_bit_cell

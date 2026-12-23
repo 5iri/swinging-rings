@@ -1,0 +1,29 @@
+* Legacy nominal model for the original regression benches. Wrapper dimensions in micrometers.
+.param buf_input_scale=0.35
+.model nfet_sky130 nmos (
++ level=8 version=3.3.0
++ tox=4.15e-9 vth0=0.46 k1=0.48 k2=0.01
++ u0=340 ua=1.0e-9 ub=1.0e-18 uc=-3.0e-11 vsat=1.2e5
++ rdsw=220 prwg=0 prwb=0 wr=1.0
++ voff=-0.08 nfactor=1.35 cdsc=2.4e-4
++ pclm=0.8 pdiblc1=0.12 pdiblc2=0.004 drout=0.56
++ cgso=2.6e-10 cgdo=2.6e-10 cj=1.0e-3 cjsw=2.5e-10 mj=0.45 mjsw=0.33
++ )
+
+.model pfet_sky130 pmos (
++ level=8 version=3.3.0
++ tox=4.15e-9 vth0=-0.47 k1=0.52 k2=0.01
++ u0=115 ua=1.4e-9 ub=1.0e-18 uc=-3.0e-11 vsat=0.95e5
++ rdsw=380 prwg=0 prwb=0 wr=1.0
++ voff=-0.09 nfactor=1.40 cdsc=2.4e-4
++ pclm=1.0 pdiblc1=0.12 pdiblc2=0.004 drout=0.56
++ cgso=2.6e-10 cgdo=2.6e-10 cj=1.1e-3 cjsw=2.4e-10 mj=0.45 mjsw=0.33
++ )
+
+
+.subckt sky130_fd_pr__nfet_01v8 d g s b params: w=1 l=1
+Mn d g s b nfet_sky130 w='w*1u' l='l*1u'
+.ends
+.subckt sky130_fd_pr__pfet_01v8 d g s b params: w=1 l=1
+Mp d g s b pfet_sky130 w='w*1u' l='l*1u'
+.ends

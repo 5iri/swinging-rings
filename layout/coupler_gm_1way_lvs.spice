@@ -1,0 +1,14 @@
+* NGSPICE file created from coupler_gm_1way.ext - technology: sky130A
+
+.subckt coupler_gm_1way ip_a in_a ip_b in_b vk_bias vss
+X0 m1_559_710# ip_a in_b vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X1 in_b vss in_b vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X2 ip_b vss ip_b vss sky130_fd_pr__nfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 ip_b in_a m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X4 vss vk_bias m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X5 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.087 ps=0.89 w=0.6 l=0.8
+X6 m1_559_710# vk_bias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X7 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.174 ps=1.78 w=0.6 l=0.8
+X8 vss vk_bias m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X9 m1_559_710# vk_bias vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+.ends

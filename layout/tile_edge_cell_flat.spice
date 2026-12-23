@@ -1,0 +1,92 @@
+* NGSPICE file created from tile_edge_cell.ext - technology: sky130A
+
+.subckt tile_edge_cell ap an bp bn en_pos en_neg vk vss
+X0 CplusBA/m1_559_710# bp an vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X1 an vss an vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X2 ap vss ap vss sky130_fd_pr__nfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 ap bn CplusBA/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X4 vss en_pos CplusBA/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X5 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.087 ps=0.89 w=0.6 l=0.8
+X6 CplusBA/m1_559_710# en_pos vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X7 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.174 ps=1.78 w=0.6 l=0.8
+X8 vss en_pos CplusBA/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X9 CplusBA/m1_559_710# en_pos vss vss sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X10 CminusBA/m1_559_710# bn an vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=5.74 as=0.928 ps=8.72 w=0.8 l=0.5
+X11 an vss an vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X12 ap vss ap vss sky130_fd_pr__nfet_01v8 ad=0.928 pd=8.72 as=0 ps=0 w=0.8 l=0.5
+X13 ap bp CminusBA/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X14 vss en_neg CminusBA/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=3.48 pd=35.6 as=0 ps=0 w=0.6 l=0.8
+X15 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X16 CminusBA/m1_559_710# en_neg vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X17 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X18 vss en_neg CminusBA/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X19 CminusBA/m1_559_710# en_neg vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X20 CplusAB/m1_559_710# ap bn vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=5.74 as=0.928 ps=8.72 w=0.8 l=0.5
+X21 bn vss bn vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X22 bp vss bp vss sky130_fd_pr__nfet_01v8 ad=0.928 pd=8.72 as=0 ps=0 w=0.8 l=0.5
+X23 bp an CplusAB/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X24 vss en_pos CplusAB/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X25 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X26 CplusAB/m1_559_710# en_pos vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X27 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X28 vss en_pos CplusAB/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X29 CplusAB/m1_559_710# en_pos vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X30 CminusAB/m1_559_710# an bn vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=5.74 as=0 ps=0 w=0.8 l=0.5
+X31 bn vss bn vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X32 bp vss bp vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X33 bp ap CminusAB/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.8 l=0.5
+X34 vss en_neg CminusAB/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X35 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X36 CminusAB/m1_559_710# en_neg vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X37 vss vss vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X38 vss en_neg CminusAB/m1_559_710# vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+X39 CminusAB/m1_559_710# en_neg vss vss sky130_fd_pr__nfet_01v8 ad=0 pd=0 as=0 ps=0 w=0.6 l=0.8
+C0 an CplusBA/m1_559_710# 0.12095f
+C1 an ap 5.28073f
+C2 an en_pos 0.17137f
+C3 an CminusBA/m1_559_710# 0.1246f
+C4 an bn 0.87445f
+C5 an CplusAB/m1_559_710# 0.05956f
+C6 an bp 1.20007f
+C7 an CminusAB/m1_559_710# 0.05984f
+C8 an en_neg 0.08768f
+C9 CplusBA/m1_559_710# ap 0.11962f
+C10 CplusBA/m1_559_710# en_pos 0.19755f
+C11 CplusBA/m1_559_710# bn 0.05785f
+C12 CplusBA/m1_559_710# bp 0.06936f
+C13 CplusBA/m1_559_710# en_neg 0
+C14 ap en_pos 0.04636f
+C15 ap CminusBA/m1_559_710# 0.11962f
+C16 ap bn 1.16302f
+C17 ap CplusAB/m1_559_710# 0.05604f
+C18 ap bp 1.34461f
+C19 ap CminusAB/m1_559_710# 0.05576f
+C20 ap en_neg 0.16271f
+C21 en_pos bn 0.14054f
+C22 en_pos CplusAB/m1_559_710# 0.19755f
+C23 en_pos bp 0.20327f
+C24 en_pos en_neg 0.76265f
+C25 en_pos vk 0.00579f
+C26 CminusBA/m1_559_710# bn 0.07144f
+C27 CminusBA/m1_559_710# bp 0.05576f
+C28 CminusBA/m1_559_710# en_neg 0.19755f
+C29 bn CplusAB/m1_559_710# 0.11754f
+C30 bn bp 9.54046f
+C31 bn CminusAB/m1_559_710# 0.12027f
+C32 bn en_neg 0.5176f
+C33 CplusAB/m1_559_710# bp 0.12766f
+C34 bp CminusAB/m1_559_710# 0.12766f
+C35 bp en_neg 0.4406f
+C36 CminusAB/m1_559_710# en_neg 0.19755f
+C37 vk vss 0.29369f
+C38 en_neg vss 10.0119f
+C39 CminusAB/m1_559_710# vss 0.58674f ; **FLOATING
+C40 bp vss 7.65152f
+C41 CplusAB/m1_559_710# vss 0.58664f ; **FLOATING
+C42 bn vss 8.08703f
+C43 CminusBA/m1_559_710# vss 0.58248f ; **FLOATING
+C44 en_pos vss 7.84542f
+C45 ap vss 5.62777f
+C46 CplusBA/m1_559_710# vss 0.58674f ; **FLOATING
+C47 an vss 5.63246f
+.ends

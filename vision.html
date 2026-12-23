@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuramoto experiments · SKY130</title>
+<style>
+:root{--paper:#f9f8f3;--ink:#142b2a;--muted:#50625e;--line:#ccd2ca;--blue:#136859;--red:#b2411d}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0 auto;padding:0 clamp(16px,4vw,56px) 40px;max-width:1112px;font:17px/1.45 Arial,'Liberation Sans',sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.control,.choices,.row,.pair{display:flex;align-items:center}
+header{padding:16px 0;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand,small,.kicker{font:600 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:10px}
+.brand:before{content:"";width:20px;height:20px;border:2px solid var(--ink);border-radius:50%;background:radial-gradient(circle at 69% 31%,var(--red) 3px,transparent 3.5px)}
+button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+button{border:0;background:transparent;border-radius:6px;font-size:14px;font-weight:570;min-height:40px;padding:8px 14px;white-space:nowrap}
+button:hover{background:#e4e7df}
+button[aria-pressed=true]{background:var(--ink);color:white}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #c7511c;outline-offset:3px}
+nav{gap:3px}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.043em;font-weight:450;line-height:1.07;text-wrap:balance}
+h1{font-size:clamp(36px,5.1vw,61px);margin:0 0 12px}
+h2{font-size:clamp(26px,3vw,36px);margin:0 0 14px}
+p{max-width:69ch;margin:8px 0 16px}
+.kicker{margin:34px 0 12px;color:var(--blue)}
+.lead{font-size:clamp(16px,1.7vw,20px);max-width:80ch;color:var(--muted)}
+.controls{display:flex;gap:16px 30px;flex-wrap:wrap;margin:24px 0}
+.control{gap:10px;flex-wrap:wrap}
+.choices{border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.control>span{font-size:14px;font-weight:600}
+.boards{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,4vw,54px);padding:23px 0;border-block:1px solid var(--line)}
+section{scroll-margin-top:120px}
+figure{margin:0}
+figcaption{font-size:16px;font-weight:640}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:12px 0}
+.pixel{aspect-ratio:1;background:#dee3db;border-radius:4px;position:relative}
+.on{background:var(--ink)}
+.wrong:after{content:"";position:absolute;inset:23%;border-radius:100%;background:#ff8148;border:2px solid #88340e}
+.on.wrong:after{border-color:#ffb78c}
+.result{font-size:15px;font-weight:610;color:var(--muted)}
+.bad{color:var(--red)}
+.good{color:var(--blue)}
+.note{color:var(--muted);font-size:15px;margin:12px 0 26px}
+.dot{display:inline-block;border-radius:50%;height:11px;width:11px;margin-right:4px;background:#ff8148;border:1.5px solid #88340e}
+details{border-top:1px solid var(--line);padding:15px 0}
+summary{font-weight:610;padding:3px 0}
+details p{font-size:16px}
+.row{display:grid;grid-template-columns:145px auto 85px;gap:14px;margin:11px 0;font-size:15px}
+.track{height:12px;background:#e1e6df;border-radius:2px}
+.track i{display:block;height:100%;background:var(--blue);border-radius:2px}
+.row strong{text-align:right}
+#rings .pair{gap:7%;margin:10px 0 24px;padding:24px 0;border-block:1px solid var(--line)}
+svg{display:block;width:100%;max-width:300px}
+.pair>div{flex:1;min-width:0}.pair .choices{grid-template-columns:1fr 1fr}
+.pair label{display:block;margin:12px 0}
+input{width:100%;accent-color:var(--blue);margin:12px 0}
+output{font-size:22px;font-weight:630;color:var(--blue)}
+code{font:15px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.chart-head,.keys,.keys span{display:flex;align-items:center}
+.chart-head{justify-content:space-between;flex-wrap:wrap;gap:12px;margin:24px 0}
+.keys{gap:24px;font-size:15px}
+.keys span{gap:7px}
+.keys span:before{content:"";width:22px;border-top:3px solid}
+.keys .bad:before{border-top-style:dashed}
+.plot{height:clamp(165px,24vw,225px);position:relative;color:var(--muted);margin:34px 14px 36px 43px;font-size:13px}
+.plot svg{height:100%;max-width:none;overflow:visible}
+.plot path{vector-effect:non-scaling-stroke;fill:none;stroke-width:3;stroke-linejoin:round}
+.plot span{position:absolute;white-space:nowrap}
+.level{right:102%;transform:translateY(-50%)}
+.tick{bottom:-25px;transform:translateX(-50%)}
+.change{top:-24px;left:49%;transform:translateX(-50%)}
+#timing .choices{grid-template-columns:1fr 1fr}
+table{border-collapse:collapse;width:min(100%,540px);font-size:15px}
+th,td{text-align:right;padding:8px 0;border-bottom:1px solid var(--line)}
+tr>:first-child{text-align:left}
+.lab{display:grid;grid-template-areas:"intro intro" "chip scope";grid-template-columns:34% 1fr;gap:22px 6%;align-items:center;margin-bottom:25px}
+.lab .lead{grid-area:intro;margin:0;max-width:82ch}
+.chip{grid-area:chip}.chip img{display:block;width:100%;height:auto}
+.chip figcaption{text-align:center;font-weight:500;font-size:14px;color:var(--muted);margin-top:9px}
+.scope{grid-area:scope;min-width:0}
+.scope .control{display:grid;grid-template-columns:105px 1fr;margin-bottom:8px}
+.scope .choices{display:grid;grid-template-columns:repeat(3,1fr)}
+.scope button{padding-inline:4px}
+.meters{display:grid;grid-template-columns:31% 32% 37%;font-size:14px;color:var(--muted);margin:22px 0}
+.meters b{display:block;color:var(--ink);font-size:clamp(19px,2vw,26px);letter-spacing:-.04em}
+.meters>div:nth-child(2){text-align:center}.meters>div:last-child{text-align:right}
+.scope{--trace:var(--blue)}.scope.changed{--trace:var(--red)}
+.meters :last-child b{color:var(--trace)}
+#output-grid{max-width:540px;grid-template-columns:repeat(4,1fr);margin:5px 0 13px}
+#output-grid button{padding-inline:4px}
+#timing-choice{font-size:14px;color:var(--muted)}
+#noise td{font-variant-numeric:tabular-nums}
+#gap-plot{height:128px;margin:14px 12px 35px 84px}
+#gap-plot path{stroke:#bdc5bf;stroke-width:1.5;stroke-dasharray:4 4}
+#gap-plot .selected{stroke:var(--trace);stroke-width:3;stroke-dasharray:none}
+#gap-plot .level{right:calc(100% + 12px)}
+#gap-plot i{position:absolute;width:9px;height:9px;transform:translate(-50%,-50%);background:var(--trace);border-radius:50%;border:1px solid var(--paper)}
+#gap-plot:before{position:absolute;content:"";inset:0;border-block:1px solid var(--line);background:linear-gradient(transparent calc(50% - .5px),#93a69f 0 calc(50% + .5px),transparent 0)}
+.scope figcaption{color:var(--muted);font-size:14px;font-weight:500}
+@media(max-width:780px){
+ .lab{grid-template-columns:clamp(85px,21vw,135px) 1fr;grid-template-areas:"chip intro" "scope scope";gap:18px 4%}
+ .chip figcaption{display:none}.scope .control{grid-template-columns:90px 1fr}
+ .lab .lead{font-size:clamp(14px,3vw,18px)}
+}
+@media(max-width:840px){
+ .controls{gap:10px 24px}.control{gap:6px}
+ button{padding:8px 10px}.control>span{min-width:54px}
+ .pair svg{max-width:245px}
+}
+@media(max-width:680px){
+ body{font-size:16px}header{padding:11px 0}.brand,.kicker{font-size:11px}.brand{gap:5px}
+ .brand:before{height:14px;width:14px}.brand span{display:none}
+ .kicker{margin:16px 0 8px}
+ .boards{grid-template-columns:repeat(2,1fr);gap:14px 24px;padding:12px 0}
+ .grid{gap:2px;margin:6px 0;max-width:185px}.pixel{border-radius:2px}
+ figcaption,.result,.note{font-size:14px}
+ .controls{display:grid;margin:12px 0 14px}.control{display:grid;grid-template-columns:49px 1fr}
+ .choices{display:grid;grid-template-columns:repeat(3,1fr)}
+ button{padding:7px 5px;font-size:13px}
+ .row{grid-template-columns:106px auto 73px;font-size:13px;gap:8px}
+ .pair{flex-direction:column}.pair>div{width:100%}.pair .control{grid-template-columns:70px 1fr}.pair svg{max-width:195px}
+}
+@media(max-width:355px){.control{grid-template-columns:1fr}.brand:before{display:none}.control>span{font-size:12px}}
+@media(max-width:610px){
+ header .brand{display:none}nav{width:100%}nav button{flex:1}
+ .chart-head{margin:16px 0}.keys{width:100%;gap:4px;justify-content:space-between;font-size:13px}
+ .keys span{gap:4px;display:grid;grid-template-columns:auto 1fr}.keys b{grid-column:2;font-size:19px}
+ .plot{margin-left:38px}
+ .meters{font-size:13px;margin:15px 0 20px}.meters b{font-size:clamp(16px,4.7vw,20px)}
+ .scope .control{grid-template-columns:66px 1fr;gap:4px}
+ .scope .control>span{font-size:13px}.scope button{padding-inline:2px}
+ #gap-plot{margin-left:68px;font-size:12px;height:111px}#gap-plot .level{right:calc(100% + 7px)}
+ .lab{margin-bottom:18px}
+}
+@media(max-width:430px){nav span{display:none}nav button{padding-inline:3px;font-size:12.5px}th,td{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">Kuramoto <span>/ SKY130</span></div>
+<nav aria-label="Experiments">
+<button aria-pressed="true" data-view="recall"><span>Picture </span>Recall</button>
+<button aria-pressed="false" data-view="rings">Two rings</button>
+<button aria-pressed="false" data-view="timing">Missing tick</button>
+<button aria-pressed="false" data-view="memory"><span>Speed </span>Memory</button>
+</nav>
+</header>
+<main>
+<section id="recall">
+<div class="kicker">4 × 4 array &nbsp; / &nbsp; Transistor simulation</div>
+<h1>Can 16 rings recover a picture?</h1>
+<p class="lead">Two pixels flipped. What changes when we switch off 18 connections?</p>
+<div class="controls">
+<div class="control"><span>Picture</span><div class="choices" role="group" aria-label="Picture">
+<button data-picture="1" aria-pressed="true">Horizontal</button>
+<button data-picture="0" aria-pressed="false">Vertical</button>
+<button data-picture="2" aria-pressed="false">Checks</button>
+</div></div>
+<div class="control"><span>Errors</span><div class="choices" role="group" aria-label="Flipped pixels">
+<button data-seed="13" aria-pressed="true">Split</button>
+<button data-seed="55" aria-pressed="false">Top pair</button>
+<button data-seed="53" aria-pressed="false">Pair below</button>
+</div></div>
+</div>
+<div class="boards" aria-live="polite"></div>
+<p class="note"><span class="dot"></span> Orange marks an error. <span id="status"></span></p>
+<p><strong>Each setting recovered 6 of 9 pictures</strong> in these selected circuit tests. They failed on different inputs.</p>
+<h2>What if we try every pair of errors?</h2>
+<p>There are 120 ways to flip two pixels in each of three pictures. This larger test uses a simpler model that tracks each ring’s position in its cycle.</p>
+<div id="bars"></div>
+<p class="note">Exact pictures recovered. Each phase run uses one noise draw per input. The digital rule picks the closest picture using just eight pixels.</p>
+<details><summary>Why do fewer connections help?</summary>
+<p>The 42 connections reward agreement with a majority vote from the three pictures. The checkerboard satisfies more votes than either stripe pattern. All 16 rings can pass the lock test while the picture gets worse.</p>
+<p>Switching off the opposing connections leaves four groups of four pixels. One flipped pixel in a group leaves a clear majority. Two in the same group mean a tie. Compare “Top pair” with “Pair below” on horizontal stripes.</p>
+</details>
+<details><summary>What did the circuit actually do?</summary>
+<p id="record"></p><p id="clocked"></p>
+<p>The grids use saved ngspice runs without clocked receivers at 1.8 V and 27 °C. Each input is wired into reset. Readout compares each ring to ring 0 and uses the input to choose the global polarity. The energy covers the supply rail over 1.8 μs. External drives and serial transfer are excluded.</p>
+<p>To repeat all 24 runs, use <code>python spice/compare_recall.py --out .local/replay</code> after installing the SKY130A models.</p>
+</details>
+</section>
+<section id="rings" hidden>
+<div class="kicker">Two dots &nbsp; / &nbsp; Ideal phase model</div>
+<h1>Watch the gap between them.</h1>
+<p class="lead">B starts a quarter turn ahead and makes one turn each second. Change A’s speed, then slide time forward.</p>
+<div class="pair">
+<svg viewBox="-128 -128 256 256" role="img" aria-label="Dots A and B travelling counterclockwise on a circle">
+<circle r="94" fill="none" stroke="#b6c3ba" stroke-width="2"/>
+<path d="M-100 0h200 M0 -100v200" stroke="#ccd2ca" stroke-dasharray="3 4"/>
+<path id="arc" stroke="#ce6529" stroke-width="3" fill="none"/>
+<circle id="a" r="9" fill="#136859"/><circle id="b" r="6" stroke="#fff" stroke-width="1.5" fill="#b2411d"/>
+<g font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">
+<text id="nameA" fill="#136859">A</text><text id="nameB" fill="#b2411d">B</text>
+</g></svg>
+<div>
+<div class="control"><span>A’s speed</span><div class="choices" role="group" aria-label="A’s speed">
+<button data-rate="1" aria-pressed="false">1 Hz</button>
+<button data-rate="1.25" aria-pressed="true">1.25 Hz</button>
+</div></div>
+<label for="time">Elapsed time &nbsp; <output id="seconds" for="time"></output></label>
+<input id="time" type="range" min="0" max="2" step=".01" value="0">
+<output id="gap" for="time"></output>
+<p>At 1 Hz each, the gap stays fixed. At 1.25 Hz, A gains a quarter turn per second. The dots meet at the top after one second.</p>
+</div>
+</div>
+<h2>What if the rings pull on each other?</h2>
+<p>A fixed speed advantage takes A past B. Coupling changes the speed advantage as the gap changes. The faster ring slows a little and the slower one speeds up. If their speeds balance, the gap stays fixed. That’s phase locking.</p>
+<details><summary>Try a naturally faster B</summary>
+<p>Each ring can change its speed by up to 0.10 turns per second. Together they can close a speed difference of up to 0.20.</p>
+<label for="detune">B’s natural speed advantage &nbsp; <output for="detune" id="speed"></output></label>
+<input type="range" min="0" max=".3" step=".01" value=".1" id="detune">
+<output id="lock" for="detune"></output>
+<p>In this model the correction is 0.20 × sin(gap). At 30° the sine is one half, so the pair cancels a difference of 0.10 turns per second.</p>
+</details>
+</section>
+<section id="timing" hidden>
+<div class="kicker">Two clocks &nbsp; / &nbsp; Prediction</div>
+<h1>When should the missing tick arrive?</h1>
+<p class="lead">Both clocks start at 40 nanoseconds per tick. Halfway through, one starts gaining or losing 0.8 ns every tick. Can we predict its next tick from the noisy ones so far?</p>
+<figure>
+<div class="chart-head">
+<div class="choices" role="group" aria-label="Prediction model">
+<button data-model="ring" aria-pressed="true">Ideal ring</button>
+<button data-model="digital" aria-pressed="false">Digital</button>
+</div>
+<div class="keys" aria-live="polite">
+<span class="bad">Offset alone <b id="alone"></b></span>
+<span class="good">Offset + drift <b id="both"></b></span>
+</div>
+</div>
+<div class="plot" role="img" aria-label="After the speed change, error with offset alone rises and stays high. With drift memory it peaks after three ticks, then falls.">
+<span class="level" style="top:0">2 ns</span><span class="level" style="top:50%">1 ns</span><span class="level" style="top:100%">0</span>
+<span class="change">Speed changes</span>
+<svg viewBox="0 0 630 200" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 0H630 M0 100H630 M0 200H630" stroke="var(--line)" style="stroke-width:1"/>
+<path d="M315 0V200" stroke="var(--muted)" stroke-dasharray="3 4" style="stroke-width:1.5"/>
+<path id="one" stroke="var(--red)" stroke-dasharray="7 4"/>
+<path id="two" stroke="var(--blue)"/>
+</svg>
+<span class="tick" style="left:0;transform:none">Tick 1</span><span class="tick" style="left:49%">32</span><span class="tick" style="left:100%">64</span>
+</div>
+<figcaption class="note">Lower is better. The numbers show error over the last 32 ticks. We tested 256 starts in both directions, with the same correction strength for both models.</figcaption>
+</figure>
+<h2>Remember how fast the gap grows.</h2>
+<p>If a clock is 4 ns late and loses 0.8 ns per tick, predict 4.8 ns late next time. Learning that extra number helps both models. Before the speed change, it costs a little accuracy.</p>
+<details><summary>Why are the two graphs almost identical?</summary>
+<p>For a small timing error, the ring’s curved response is nearly a straight line. Here both models correct about half the error. The green line also adjusts the estimated drift by one eighth of the error each tick. That extra step is a calculation in software.</p>
+<p>The graph shows root-mean-square error. We square each miss, take the mean and take its square root. A large miss counts more. Each prediction uses only ticks already seen.</p>
+</details>
+<details><summary>Can the transistor circuit predict a missing tick?</summary>
+<p>We held the input low in place of tick 64 and took the ring’s first rising edge after pulse 63 ended. Its bias stayed fixed. The last two columns show a digital tracker with and without drift memory, using 32 time slots per cycle.</p>
+<table><thead><tr><th>Clock</th><th>Ring</th><th>Offset</th><th>+ Drift</th></tr></thead><tbody id="clock-results"></tbody></table>
+<p class="note">Root-mean-square error against the clean tick. The same 16 noisy starts were used at each speed. The ring is a SKY130 transistor simulation. The digital calculation excludes the hardware that measures and generates pulses.</p>
+</details>
+</section>
+<section id="memory" hidden>
+<div class="kicker">SKY130 &nbsp; / &nbsp; Layout simulation</div>
+<h1>Where does a clock store its speed?</h1>
+<div class="lab">
+<p class="lead">After 64 input pulses, the signal stops. Try adding or removing a little charge from the big orange square.</p>
+<figure class="chip">
+<img src="layout/clock/cell.png" width="720" height="686" alt="The storage capacitor covers the upper left of the layout. The four stages of the oscillator run along the bottom.">
+<figcaption>Storage capacitor above the four-stage ring</figcaption>
+</figure>
+<figure class="scope">
+<div class="control"><span>Input</span>
+<div class="choices" role="group" aria-label="Input period before silence">
+<button data-period="39.2" aria-pressed="true">39.2 ns</button>
+<button data-period="40.0" aria-pressed="false">40.0 ns</button>
+<button data-period="40.8" aria-pressed="false">40.8 ns</button>
+</div></div>
+<div class="control"><span>Charge</span>
+<div class="choices" role="group" aria-label="Change capacitor charge in silence">
+<button data-charge="0" aria-pressed="false">Remove</button>
+<button data-charge="1" aria-pressed="true">Keep</button>
+<button data-charge="2" aria-pressed="false">Add</button>
+</div></div>
+<div class="meters" aria-live="polite" aria-atomic="true">
+<div>Mean voltage<b id="plate"></b></div>
+<div>Ring period<b id="period"></b></div>
+<div>Tick 8<b id="eighth"></b></div>
+</div>
+<div id="gap-plot" class="plot" role="img">
+<span class="level" style="top:0">12 ns late</span>
+<span class="level" style="top:50%">On time</span>
+<span class="level" style="top:100%">12 ns early</span>
+<svg viewBox="0 0 700 240" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg>
+</div>
+<figcaption>Each dot marks a tick after the input stops. The two faint lines show the other charge settings.</figcaption>
+</figure>
+</div>
+<details><summary>How can a square remember anything?</summary>
+<p>Two metal plates form a capacitor. Each pulse compares the ring with the incoming clock. A late ring gets a little more charge and speeds up. An early ring loses charge and slows down. When pulses stop, a switch opens and the stored voltage keeps setting the speed.</p>
+<p>The input starts at 40 ns per tick. After 32 intervals it takes on the period you chose. Once the input is low, the simulator adds or removes 5.8 femtocoulombs of charge. Until then, every recorded value is identical across the three choices.</p>
+<p>The period is the time from tick one to tick eight divided by seven. A longer period means a slower clock. The capacitor voltage is the average across the gap.</p>
+<p>Can it learn a second speed? We gave the same ring a fast clock, a slow clock, then a fast clock again, with no reset. In three gaps it kept ticking every <b>39.22, 40.82 and 39.22 ns</b>.</p>
+<p>On the steady clock, a 1% drop in supply after the last pulse changed the stored voltage by only 0.08 mV. The eighth tick went from 0.19 to 2.87 ns late. The same setting can give a different speed when the supply changes.</p>
+</details>
+<details><summary>Which clock keeps better time?</summary>
+<p>A digital clock can hit tick eight more accurately even when the ring gets the spacing between ticks closer. Try giving the digital clock more places to put a tick.</p>
+<span id="timing-choice">Digital output positions per turn</span>
+<div id="output-grid" class="choices" role="group" aria-labelledby="timing-choice">
+<button data-positions="32" aria-pressed="true">32</button>
+<button data-positions="64" aria-pressed="false">64</button>
+<button data-positions="128" aria-pressed="false">128</button>
+<button data-positions="256" aria-pressed="false">256</button>
+</div>
+<table><thead><tr><th>Error in ns</th><th>Tick 1</th><th>Tick 8</th><th>Spacing</th></tr></thead><tbody id="noise" aria-live="polite"></tbody></table>
+<p>With 32 positions, a clock aiming for 39.2 ns can wait 38.75 or 40 ns. It mixes the two. The ring can tick anywhere in between.</p>
+<p class="note">Lower is better. We compared 48 noisy clocks and all 336 intervals between their missing ticks. Large errors count more (root mean square). The digital model reads 32 input positions in every setting. Only the output changes. These are ideal positions. Physical circuitry adds delay. The fixed ring gets a correction for its delay on a steady clock.</p>
+</details>
+<details><summary>Is it cheaper than digital?</summary>
+<p>We tried three clock speeds with the same pattern of noise. A test passes only if <b>all eight ticks</b> land within the limit. Each circuit got the same 64 pulses and drove the same load.</p>
+<table id="bill"><thead><tr><th scope="col">Clock</th><th scope="col">Energy</th><th scope="col">±2 ns</th><th scope="col">±1 ns</th></tr></thead>
+<tbody><tr><th scope="row">Ring</th><td>169 pJ</td><td>3/3</td><td>0/3</td></tr>
+<tr><th scope="row">200 MHz</th><td>499 pJ</td><td>3/3</td><td>0/3</td></tr>
+<tr><th scope="row">400 MHz</th><td>1,141 pJ</td><td>3/3</td><td>2/3</td></tr></tbody></table>
+<p>The ring used the least energy. Tighten the limit to 1 ns and it misses all three. With 48 noisy inputs, it passed 37 at 2 ns and 18 at 1 ns.</p>
+<p>The 200 MHz digital clock spent 279 pJ just counting time. The ring includes a gate to block startup ticks. In a separate test at −40 °C, the gated ring gave nine ticks in eight windows. Halving the simulation step brought the count back to eight.</p>
+<p>On three clean clocks the bare ring used 125 pJ at fixed speed and 163 pJ with memory. Of the extra 38 pJ, only 1.23 pJ came after the input stopped. The capacitor held about 0.39 pJ.</p>
+<p class="note">Energy is the mean from power-on through the gap. A pJ is a trillionth of a joule. These simulations count the pin loads and omit the external reference source, bias generators and wires between digital cells.</p>
+</details>
+</section>
+</main>
+<script src="spice/recall_runs.js"></script>
+<script src="sim/tracking_curves.js"></script>
+<script src="spice/timing_runs.js"></script>
+<script src="spice/speed_runs.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const select = key => document.querySelector('[data-'+key+'][aria-pressed=true]').dataset[key];
+function draw() {
+  const rows = trials.filter(r => r.picture === Number(select('picture')) && r.seed === Number(select('seed')));
+  const [full,local] = rows.filter(r=>!r.reads);
+  const boards = document.querySelector('.boards');
+  boards.replaceChildren();
+  for (const [label,word] of [['Original',full.target],['Input',full.cue],['42 connections',full.output],['24 connections',local.output]]) {
+    const figure = document.createElement('figure');
+    const mismatches = [...word].filter((b,i) => b !== full.target[i]).length;
+    const status = label === 'Original' ? 'Target' : mismatches ? mismatches + ' wrong' : 'All 16 correct';
+    const color = label === 'Original' ? '' : mismatches ? 'bad' : 'good';
+    figure.innerHTML = '<figcaption>'+label+'</figcaption><div class="grid" role="img" aria-label="'+word.match(/..../g).join(', ')+'"></div><div class="result '+color+'">'+status+'</div>';
+    const grid = figure.querySelector('.grid');
+    [...word].forEach((b,i) => {
+      const cell = document.createElement('div');
+      cell.className = 'pixel'+(b==='1'?' on':'')+(b!==full.target[i]?' wrong':'');
+      grid.append(cell);
+    });
+    boards.append(figure);
+  }
+  el('status').textContent = rows.every(r=>r.locked===16) ? 'All 16 rings passed the lock test in both runs.' : 'Some rings missed the lock threshold.';
+  el('record').textContent = 'Input seed '+full.seed+'. '+[full,local].map(r=>r.edges+' connections used '+(r.pJ/1000).toFixed(3)+' nJ.').join(' ')+(rows.every(r=>r.written)?' All input bits were written.':' An input write failed.');
+  const sampled=rows.filter(r=>r.reads);
+  el('clocked').textContent = sampled.length ? 'With clocked receivers added, '+sampled.map(r=>{
+    const comparison = rows.find(x=>!x.reads && x.edges===r.edges);
+    const matched = r.reads.filter(word=>word===comparison.output).length;
+    return matched+' of '+r.reads.length+' reads agreed with the grid for '+r.edges+' connections';
+  }).join(' and ')+'.' : 'We also tested clocked receivers on the horizontal stripes.';
+}
+for(const [label,total] of [['42 connections',157],['24 connections',321],['Digital rule',360]]) {
+  const row = document.createElement('div');
+  row.className='row';
+  row.innerHTML='<span>'+label+'</span><div class="track"><i style="width:'+100*total/360+'%"></i></div><strong>'+total+' / 360</strong>';
+  el('bars').append(row);
+}
+document.querySelectorAll('button').forEach(btn => btn.onclick=()=>{
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  if(btn.dataset.rate) dots();
+  else if(btn.dataset.model) chart();
+  else if(btn.dataset.period || btn.dataset.charge) memory();
+  else if(btn.dataset.positions) clockErrors();
+  else if(btn.dataset.view) {
+    for(const section of document.querySelectorAll('main>section')) section.hidden=section.id!==btn.dataset.view;
+    history.replaceState(null,'','#'+btn.dataset.view);
+  } else draw();
+});
+const rms = numbers => Math.sqrt(numbers.reduce((s,x)=>s+x*x,0)/numbers.length);
+function chart(){
+  const ring = select('model')==='ring';
+  for(const [path,label,data] of [['one','alone',ring?curves.ring:curves.lag],['two','both',ring?curves['ring+rate']:curves.rate]]){
+    el(path).setAttribute('d',data.map((v,i)=>(i?'L':'M')+i*10+' '+(200-v*100)).join(' '));
+    el(label).textContent = rms(data.slice(32)).toFixed(2)+' ns';
+  }
+}
+function clockResults(){
+  for(const [drift,label] of [[-.02,'Faster'],[0,'Steady'],[.02,'Slower']]){
+    const rows = timing.filter(r=>r.seed!==null && r.mode==='on' && r.drift===drift);
+    const error = key => rms(rows.map(r=>r[key])).toFixed(2)+' ns';
+    el('clock-results').insertAdjacentHTML('beforeend','<tr><th scope="row">'+label+'</th><td>'+error('circuit')+'</td><td>'+error('lag')+'</td><td>'+error('slots')+'</td></tr>');
+  }
+}
+function memory(){
+  const rows=holdover.trials[select('period')], index=Number(select('charge'));
+  const current=rows[index], last=current.errors[7], plot=el('gap-plot');
+  plot.parentElement.classList.toggle('changed',current.charge!==0);
+  el('plate').textContent=current.voltage.toFixed(1)+' mV';
+  el('period').textContent=current.period.toFixed(2)+' ns';
+  el('eighth').textContent=Math.abs(last).toFixed(2)+' ns '+(last>0?'late':'early');
+  plot.setAttribute('aria-label','Eight clock errors in nanoseconds, positive is late. '+current.errors.map(e=>e.toFixed(2)).join(', '));
+  plot.querySelectorAll('path').forEach((path,k)=>{
+    path.classList.toggle('selected',k===index);
+    path.setAttribute('d',rows[k].errors.map((e,i)=>(i?'L':'M')+100*i+' '+(120-10*e)).join(' '));
+  });
+  plot.querySelectorAll('i').forEach((dot,i)=>dot.style.top=(50-100*current.errors[i]/24)+'%');
+}
+for(let i=0;i<8;i++){
+  const left=100*i/7+'%';
+  el('gap-plot').insertAdjacentHTML('beforeend','<span class="tick" style="left:'+left+'">'+(i+1)+'</span><i style="left:'+left+'"></i>');
+}
+function clockErrors(){
+  const rows=[['fixed','Fixed ring'],['ring','Learning ring'],[select('positions'),'Digital']];
+  el('noise').innerHTML=rows.map(([key,label])=>'<tr><th scope="row">'+label+'</th>'+
+    holdover.noisy[key].map(v=>'<td>'+v.toFixed(3)+'</td>').join('')+'</tr>').join('');
+}
+function dots(){
+  const t = Number(el('time').value);
+  const point = (angle,r) => [Math.cos(angle*2*Math.PI)*r,-Math.sin(angle*2*Math.PI)*r];
+  const A=Number(select('rate'))*t, B=.25+t;
+  for (const [id,angle,radius] of [['a',A,65],['b',B,112]]){
+    el(id).setAttribute('transform','translate('+point(angle,94)+')');
+    el('name'+id.toUpperCase()).setAttribute('transform','translate('+point(angle,radius)+')');
+  }
+  el('arc').setAttribute('d','M'+point(A,80)+' A80 80 0 0 '+(B>A?0:1)+' '+point(B,80));
+  el('seconds').value = t.toFixed(2)+' s';
+  el('gap').value = A===B ? 'Together at 90°' : (A<B?'B':'A')+' leads by '+(Math.abs(B-A)*360).toFixed(1)+'°';
+}
+function lock(){
+  const gap = Number(el('detune').value);
+  el('speed').value=gap.toFixed(2)+' Hz';
+  el('lock').value=gap>.2?'The gap keeps drifting.':gap===.2?'At the limit, 90° is marginal.':'The gap settles at '+(Math.asin(gap/.2)*180/Math.PI).toFixed(1)+'°.';
+}
+el('time').oninput=dots;
+el('detune').oninput=lock;
+draw();dots();lock();chart();clockResults();memory();clockErrors();
+if(['#rings','#timing','#memory'].includes(location.hash)) document.querySelector('[data-view='+location.hash.slice(1)+']').click();
+</script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+* Four standalone XOR cases at fixed input signs. See run_sky130.py.
+* Each copy has seven oscillators: reference, five hidden, one output.
+* The two extra input nodes are ideal sign selections of the reference.
+* VDD and reference are separate. Bias, reset, and ground are shared.
+* Scores below use the raw signals. The Python check also tests AC swing.
+.include "models_bsim3.spice"
+.include "cells.spice"
+.param shil_offset=0
+
+* Global ground & external DC analog biases (ua[0]=Vbias, ua[1]=V_K)
+Vss    vss     0 0
+Vbias  vbias   0 0.72
+Vkbias vk_bias 0 0.72
+
+* Short pi/2 Quadrature Reset Pulse (HIGH 0..45ns, then LOW)
+Vrst  rst  0 PULSE(1.8 0   45n 1n 1n 2000n 4000n)
+Vrstb rstb 0 PULSE(0   1.8 45n 1n 1n 2000n 4000n)
+
+* One reference and six array rings
+* Parameters in_a, in_b in {0, 1} configure the 0-DAC digital input polarity mux!
+.subckt standalone_xor_chip out_p out_n ref_p ref_n vbias vk_bias rst rstb vdd vss params: inv_a=0 inv_b=0 use_shil=0
+* Master Reference Oscillator O0 with matched coupler-node capacitive load (16fF/rail)
+* matching the parasitic gate+drain capacitance of 4-5 couplers on array oscillators!
+Xref rip rin rqp rqn vbias vss vss vdd vss vss vdd vss diff_ring_osc4 freq_scale=1.00
+Cref_mp rip vss 16f
+Cref_mn rin vss 16f
+
+* One-way matched differential isolation buffers for REF 0/180 and 90/270
+Xbuf_i rip rin o0_ip o0_in vbias vdd vss diff_iso_buf
+Xbuf_q rqp rqn o0_qp o0_qn vbias vdd vss diff_iso_buf
+
+* Export buffered reference for readout correlation
+Erefp ref_p vss o0_ip vss 1.0
+Erefn ref_n vss o0_in vss 1.0
+
+* 0-DAC Digital Input Polarity Mux (inv_a=0 -> 0 deg; inv_a=1 -> 180 deg)
+Ba_p o1_ip vss V = (inv_a > 0.5) ? v(o0_in) : v(o0_ip)
+Ba_n o1_in vss V = (inv_a > 0.5) ? v(o0_ip) : v(o0_in)
+Bb_p o2_ip vss V = (inv_b > 0.5) ? v(o0_in) : v(o0_ip)
+Bb_n o2_in vss V = (inv_b > 0.5) ? v(o0_ip) : v(o0_in)
+
+* Smooth SHIL annealing envelope (0 during 0..180ns free relaxation, ramps 0->1 over 180..360ns!)
+Venv shil_env vss PWL(0 0  180n 0  360n 1.0  1000n 1.0)
+* Zero-DC-offset AC-coupled 2f0 SHIL modulating vbias_arr symmetrically around vbias!
+* Optional array-only gate offset follows the SHIL envelope. Tail current is nonlinear in gate voltage.
+Bvb_arr vbias_arr vss V = v(vbias) - ((use_shil > 0.5) ? shil_offset : 0) * v(shil_env) - ((use_shil > 0.5) ? 0.11 : 0.0) * v(shil_env) * (((v(o0_ip)-v(o0_in))*(v(o0_ip)-v(o0_in))) - ((v(o0_qp)-v(o0_qn))*(v(o0_qp)-v(o0_qn))))
+Vsh0 vshil vss 0
+
+* 5 Hidden Oscillators (o3..o7) + 1 Output Oscillator (o8)
+* The preset width factors below are not random transistor draws.
+Xo3 o3_ip o3_in o3_qp o3_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=0.97
+Xo4 o4_ip o4_in o4_qp o4_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.02
+Xo5 o5_ip o5_in o5_qp o5_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=0.98
+Xo6 o6_ip o6_in o6_qp o6_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.03
+Xo7 o7_ip o7_in o7_qp o7_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.01
+Xo8 out_p out_n o8_qp o8_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.00
+
+* Fixed hand-adjusted signs derived from the seed 200 phase experiment.
+* REF (o0) -> Hidden (o3..o7) (1-way high-Z gate inputs)
+Xc_0_3 o0_ip o0_in o3_ip o3_in vk_bias vdd vss coupler_minus_1way
+Xc_0_4 o0_ip o0_in o4_ip o4_in vk_bias vdd vss coupler_minus_1way
+Xc_0_5 o0_ip o0_in o5_ip o5_in vk_bias vdd vss coupler_minus_1way
+Xc_0_6 o0_ip o0_in o6_ip o6_in vk_bias vdd vss coupler_minus_1way
+Xc_0_7 o0_ip o0_in o7_ip o7_in vk_bias vdd vss coupler_plus_1way
+
+* IN A (o1) -> Hidden (o3..o7)
+Xc_1_3 o1_ip o1_in o3_ip o3_in vk_bias vdd vss coupler_minus_1way
+Xc_1_4 o1_ip o1_in o4_ip o4_in vk_bias vdd vss coupler_minus_1way
+Xc_1_5 o1_ip o1_in o5_ip o5_in vk_bias vdd vss coupler_plus_1way
+Xc_1_6 o1_ip o1_in o6_ip o6_in vk_bias vdd vss coupler_plus_1way
+Xc_1_7 o1_ip o1_in o7_ip o7_in vk_bias vdd vss coupler_minus_1way
+
+* IN B (o2) -> Hidden (o3..o7)
+Xc_2_3 o2_ip o2_in o3_ip o3_in vk_bias vdd vss coupler_plus_1way
+Xc_2_4 o2_ip o2_in o4_ip o4_in vk_bias vdd vss coupler_minus_1way
+Xc_2_5 o2_ip o2_in o5_ip o5_in vk_bias vdd vss coupler_plus_1way
+Xc_2_6 o2_ip o2_in o6_ip o6_in vk_bias vdd vss coupler_minus_1way
+Xc_2_7 o2_ip o2_in o7_ip o7_in vk_bias vdd vss coupler_plus_1way
+
+* Hidden (o3..o7) <-> Output (o8) (symmetric bidirectional gm couplers!)
+Xc_3_8 o3_ip o3_in out_p out_n vk_bias vdd vss coupler_minus
+Xc_4_8 o4_ip o4_in out_p out_n vk_bias vdd vss coupler_plus
+Xc_5_8 o5_ip o5_in out_p out_n vk_bias vdd vss coupler_plus
+Xc_6_8 o6_ip o6_in out_p out_n vk_bias vdd vss coupler_minus
+Xc_7_8 o7_ip o7_in out_p out_n vk_bias vdd vss coupler_off
+* Edge (0, 8) = 00 (OFF, constant-cap dummy coupler!)
+Xc_0_8 o0_ip o0_in out_p out_n vk_bias vdd vss coupler_off
+.ends standalone_xor_chip
+
+* Four copies, one input combination per copy.
+Vdd00 vdd00 0 1.8
+Vdd01 vdd01 0 1.8
+Vdd10 vdd10 0 1.8
+Vdd11 vdd11 0 1.8
+
+Xchip00 out00_p out00_n ref00_p ref00_n vbias vk_bias rst rstb vdd00 vss standalone_xor_chip inv_a=0 inv_b=0 use_shil=1
+Xchip01 out01_p out01_n ref01_p ref01_n vbias vk_bias rst rstb vdd01 vss standalone_xor_chip inv_a=0 inv_b=1 use_shil=1
+Xchip10 out10_p out10_n ref10_p ref10_n vbias vk_bias rst rstb vdd10 vss standalone_xor_chip inv_a=1 inv_b=0 use_shil=1
+Xchip11 out11_p out11_n ref11_p ref11_n vbias vk_bias rst rstb vdd11 vss standalone_xor_chip inv_a=1 inv_b=1 use_shil=1
+
+* Break exact DC symmetry on each independent reference oscillator
+.ic v(xchip00.rip)=1.5 v(xchip00.rin)=0.5
+.ic v(xchip01.rip)=1.5 v(xchip01.rin)=0.5
+.ic v(xchip10.rip)=1.5 v(xchip10.rin)=0.5
+.ic v(xchip11.rip)=1.5 v(xchip11.rin)=0.5
+
+* Allow two post-420 ns rising edges at the cold FS corner. The XOR scoring window stays 420..680 ns.
+.tran 0.5n 1.2u uic
+
+.control
+  run
+  let dr00 = v(ref00_p) - v(ref00_n)
+  let dr01 = v(ref01_p) - v(ref01_n)
+  let dr10 = v(ref10_p) - v(ref10_n)
+  let dr11 = v(ref11_p) - v(ref11_n)
+
+  let d00  = v(out00_p) - v(out00_n)
+  let d01  = v(out01_p) - v(out01_n)
+  let d10  = v(out10_p) - v(out10_n)
+  let d11  = v(out11_p) - v(out11_n)
+
+  let pr00 = dr00 * dr00
+  let pr01 = dr01 * dr01
+  let pr10 = dr10 * dr10
+  let pr11 = dr11 * dr11
+  let p00  = d00 * d00
+  let p01  = d01 * d01
+  let p10  = d10 * d10
+  let p11  = d11 * d11
+  let c00  = dr00 * d00
+  let c01  = dr01 * d01
+  let c10  = dr10 * d10
+  let c11  = dr11 * d11
+
+  meas tran tr1 when dr00=0 td=420n rise=1
+  meas tran tr2 when dr00=0 td=420n rise=2
+  meas tran to1 when d00=0  td=420n rise=1
+  meas tran to2 when d00=0  td=420n rise=2
+  let f_ref_mhz = 1e-6 / (tr2 - tr1)
+  let f_out_mhz = 1e-6 / (to2 - to1)
+
+  meas tran mr00 avg pr00 from=420n to=680n
+  meas tran mr01 avg pr01 from=420n to=680n
+  meas tran mr10 avg pr10 from=420n to=680n
+  meas tran mr11 avg pr11 from=420n to=680n
+
+  meas tran m00  avg p00  from=420n to=680n
+  meas tran m01  avg p01  from=420n to=680n
+  meas tran m10  avg p10  from=420n to=680n
+  meas tran m11  avg p11  from=420n to=680n
+
+  meas tran n00  avg c00  from=420n to=680n
+  meas tran n01  avg c01  from=420n to=680n
+  meas tran n10  avg c10  from=420n to=680n
+  meas tran n11  avg c11  from=420n to=680n
+
+  let xor_00_cos = n00 / sqrt(mr00 * m00)
+  let xor_01_cos = n01 / sqrt(mr01 * m01)
+  let xor_10_cos = n10 / sqrt(mr10 * m10)
+  let xor_11_cos = n11 / sqrt(mr11 * m11)
+
+  * VDD power only. Excludes the ideal behavioral sources and biases.
+  meas tran i00 avg i(Vdd00) from=420n to=680n
+  meas tran i01 avg i(Vdd01) from=420n to=680n
+  meas tran i10 avg i(Vdd10) from=420n to=680n
+  meas tran i11 avg i(Vdd11) from=420n to=680n
+  let p00_uw = -i00 * 1.8 * 1e6
+  let p01_uw = -i01 * 1.8 * 1e6
+  let p10_uw = -i10 * 1.8 * 1e6
+  let p11_uw = -i11 * 1.8 * 1e6
+
+  set numdgt=12
+  wrdata /tmp/spice_xor_waves.txt dr00 d00 dr01 d01 dr10 d10 dr11 d11 i(Vdd00) i(Vdd01) i(Vdd10) i(Vdd11)
+
+  echo "========================================================================"
+  echo "STANDALONE XOR SPICE TEST (four fixed inputs)"
+  echo "  > +0.85 => In-Phase (0 deg = Bit 0)  |  < -0.85 => Anti-Phase (180 deg = Bit 1)"
+  print f_ref_mhz f_out_mhz
+  print m00 m01 m10 m11
+  print xor_00_cos xor_01_cos xor_10_cos xor_11_cos
+  print p00_uw p01_uw p10_uw p11_uw
+  echo "========================================================================"
+
+  * HARD PASS/FAIL ASSERTIONS (swing > 0.10 V^2 AND |signed corr| > 0.85!)
+  let fail = 0
+  if (m00 < 0.10) | (xor_00_cos < 0.85)
+    echo "FAIL: Case (0,0) did not lock in-phase with full swing!"
+    let fail = 1
+  end
+  if (m01 < 0.10) | (xor_01_cos > -0.85)
+    echo "FAIL: Case (0,1) did not lock anti-phase with full swing!"
+    let fail = 1
+  end
+  if (m10 < 0.10) | (xor_10_cos > -0.85)
+    echo "FAIL: Case (1,0) did not lock anti-phase with full swing!"
+    let fail = 1
+  end
+  if (m11 < 0.10) | (xor_11_cos < 0.85)
+    echo "FAIL: Case (1,1) did not lock in-phase with full swing!"
+    let fail = 1
+  end
+
+  if fail > 0
+    echo "OVERALL RESULT: FAILED"
+    quit 1
+  else
+    echo "OVERALL RESULT: 4/4 PASS (ALL SWING & SIGNED-PHASE ASSERTIONS MET!)"
+    quit 0
+  end
+.endc
+.end

@@ -1,0 +1,84 @@
+* Reference schematic netlist for Netgen LVS of the v0.2 Analog-Grade Kuramoto XOR Chip Core
+* (7 rings + 27 couplers = 305 active logical MOSFETs + 332 tied-off dummy fingers = 1,026 physical fingers)
+.subckt diff_delay_cell inp inn outp outn vbias vshil vdd vss
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xshil tail vshil vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+* Tied-off outer dummy fingers
+Xdp_l outn vdd outn vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdp_r outp vdd outp vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdn_l tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdn_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xds_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xds_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+.ends diff_delay_cell
+
+.subckt diff_ring_osc4_core ip in qp qn vbias vshil vdd vss
+Xst1 ip   in   s1p  s1n  vbias vshil vdd vss diff_delay_cell
+Xst2 s1p  s1n  qp   qn   vbias vshil vdd vss diff_delay_cell
+Xst3 qp   qn   s3p  s3n  vbias vshil vdd vss diff_delay_cell
+Xst4 s3p  s3n  in   ip   vbias vshil vdd vss diff_delay_cell
+.ends diff_ring_osc4_core
+
+.subckt coupler_gm_1way ip_a in_a ip_b in_b vk_bias vss
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xtab tab vk_bias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+* Tied-off outer dummy fingers
+Xdc_l in_b vss in_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdc_r ip_b vss ip_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+.ends coupler_gm_1way
+
+.subckt kuramoto_xor_core vdd vss vbias_arr vbias_ref vshil vk_bias in_a_p in_a_n in_b_p in_b_n ref_p ref_n out_p out_n
+* 7 Oscillators (1 REF + 5 Hidden + 1 Output = 224 MOSFETs)
+Xref ref_p ref_n ref_qp ref_qn vbias_ref vshil vdd vss diff_ring_osc4_core
+Xh0  h0_p  h0_n  h0_qp  h0_qn  vbias_arr vshil vdd vss diff_ring_osc4_core
+Xh1  h1_p  h1_n  h1_qp  h1_qn  vbias_arr vshil vdd vss diff_ring_osc4_core
+Xh2  h2_p  h2_n  h2_qp  h2_qn  vbias_arr vshil vdd vss diff_ring_osc4_core
+Xh3  h3_p  h3_n  h3_qp  h3_qn  vbias_arr vshil vdd vss diff_ring_osc4_core
+Xh4  h4_p  h4_n  h4_qp  h4_qn  vbias_arr vshil vdd vss diff_ring_osc4_core
+Xout out_p out_n out_qp out_qn vbias_arr vshil vdd vss diff_ring_osc4_core
+
+* 21 XOR Edges = 27 one-way 2x-tail gm couplers (81 NFETs)
+* REF -> Hidden
+Xc_0_3    ref_n  ref_p  h0_p h0_n vk_bias vss coupler_gm_1way
+Xc_0_4    ref_n  ref_p  h1_p h1_n vk_bias vss coupler_gm_1way
+Xc_0_5    ref_n  ref_p  h2_p h2_n vk_bias vss coupler_gm_1way
+Xc_0_6    ref_n  ref_p  h3_p h3_n vk_bias vss coupler_gm_1way
+Xc_0_7    ref_p  ref_n  h4_p h4_n vk_bias vss coupler_gm_1way
+* IN A -> Hidden
+Xc_1_3    in_a_n in_a_p h0_p h0_n vk_bias vss coupler_gm_1way
+Xc_1_4    in_a_n in_a_p h1_p h1_n vk_bias vss coupler_gm_1way
+Xc_1_5    in_a_p in_a_n h2_p h2_n vk_bias vss coupler_gm_1way
+Xc_1_6    in_a_p in_a_n h3_p h3_n vk_bias vss coupler_gm_1way
+Xc_1_7    in_a_n in_a_p h4_p h4_n vk_bias vss coupler_gm_1way
+* IN B -> Hidden
+Xc_2_3    in_b_p in_b_n h0_p h0_n vk_bias vss coupler_gm_1way
+Xc_2_4    in_b_n in_b_p h1_p h1_n vk_bias vss coupler_gm_1way
+Xc_2_5    in_b_p in_b_n h2_p h2_n vk_bias vss coupler_gm_1way
+Xc_2_6    in_b_n in_b_p h3_p h3_n vk_bias vss coupler_gm_1way
+Xc_2_7    in_b_p in_b_n h4_p h4_n vk_bias vss coupler_gm_1way
+* Hidden <-> Output (bidirectional: 2x 1-way)
+Xc_3_8_ab h0_n   h0_p   out_p out_n vk_bias vss coupler_gm_1way
+Xc_3_8_ba out_n  out_p  h0_p  h0_n  vk_bias vss coupler_gm_1way
+Xc_4_8_ab h1_p   h1_n   out_p out_n vk_bias vss coupler_gm_1way
+Xc_4_8_ba out_p  out_n  h1_p  h1_n  vk_bias vss coupler_gm_1way
+Xc_5_8_ab h2_p   h2_n   out_p out_n vk_bias vss coupler_gm_1way
+Xc_5_8_ba out_p  out_n  h2_p  h2_n  vk_bias vss coupler_gm_1way
+Xc_6_8_ab h3_n   h3_p   out_p out_n vk_bias vss coupler_gm_1way
+Xc_6_8_ba out_n  out_p  h3_p  h3_n  vk_bias vss coupler_gm_1way
+* Constant-load OFF couplers (tail gate tied to VSS)
+Xc_7_8_ab h4_p   h4_n   out_p out_n vss     vss coupler_gm_1way
+Xc_7_8_ba out_p  out_n  h4_p  h4_n  vss     vss coupler_gm_1way
+Xc_0_8_ab ref_p  ref_n  out_p out_n vss     vss coupler_gm_1way
+Xc_0_8_ba out_p  out_n  ref_p ref_n vss     vss coupler_gm_1way
+.ends kuramoto_xor_core

@@ -1,0 +1,133 @@
+* Hierarchical LVS reference: factual leaf defs (from layout extraction,
+* each proven equivalent to hand refs by standalone leaf LVS)
+* + router-generated top-level design intent.
+.subckt sky130_fd_pr__nfet_01v8_DXYK5B a_129_n111# a_29_n137# a_n129_n137# a_287_n111#  a_187_n137# a_n287_n137# a_n29_n111# a_n187_n111# a_n345_n111# VSUBS
+X0 a_n29_n111# a_n129_n137# a_n187_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X1 a_n187_n111# a_n287_n137# a_n345_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X2 a_287_n111# a_187_n137# a_129_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 a_129_n111# a_29_n137# a_n29_n111# VSUBS sky130_fd_pr__nfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+.ends
+.subckt sky130_fd_pr__nfet_01v8_R2NGLW a_n189_n117# a_29_n117# a_247_n117# a_n407_n117#  a_465_n117# a_n625_n117# a_407_n29# a_625_n29# a_n247_n29# a_n29_n29# a_n465_n29#  a_189_n29# a_n683_n29# VSUBS
+X0 a_n29_n29# a_n189_n117# a_n247_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X1 a_625_n29# a_465_n117# a_407_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.087 ps=0.89 w=0.6 l=0.8
+X2 a_189_n29# a_29_n117# a_n29_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X3 a_n465_n29# a_n625_n117# a_n683_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.174 ps=1.78 w=0.6 l=0.8
+X4 a_407_n29# a_247_n117# a_189_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+X5 a_n247_n29# a_n407_n117# a_n465_n29# VSUBS sky130_fd_pr__nfet_01v8 ad=0.087 pd=0.89 as=0.087 ps=0.89 w=0.6 l=0.8
+.ends
+.subckt coupler_gm_1way ip_a in_a ip_b in_b vk_bias vss
+XXab_strip ip_b in_a ip_a ip_b vss vss m1_559_710# in_b in_b vss sky130_fd_pr__nfet_01v8_DXYK5B
+XXtab_strip vk_bias vk_bias vk_bias vk_bias vss vss vss vss m1_559_710# vss vss m1_559_710#  vss vss sky130_fd_pr__nfet_01v8_R2NGLW
+.ends
+.subckt dummy_load_cell p n vss
+XDswapped n p p n vss vss coupler_gm_1way
+XDstraight p n n p vss vss coupler_gm_1way
+.ends
+.subckt sky130_fd_pr__cap_mim_m3_1_PQAAJ2 c1_n376_n600# m3_n416_n640#
+X0 c1_n376_n600# m3_n416_n640# sky130_fd_pr__cap_mim_m3_1 l=6 w=2
+.ends
+.subckt sky130_fd_pr__pfet_01v8_ESAGDG a_n661_n44# a_129_n44# a_29_n141# a_n129_n141#  a_187_n141# w_n697_n144# a_n29_n44# a_603_n44# a_n503_n44# a_n287_n141# a_345_n141#  a_n345_n44# a_445_n44# a_n445_n141# a_n187_n44# a_503_n141# a_287_n44# a_n603_n141#
+X0 a_n503_n44# a_n603_n141# a_n661_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.232 ps=2.18 w=0.8 l=0.5
+X1 a_n29_n44# a_n129_n141# a_n187_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X2 a_287_n44# a_187_n141# a_129_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X3 a_445_n44# a_345_n141# a_287_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X4 a_603_n44# a_503_n141# a_445_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.232 pd=2.18 as=0.116 ps=1.09 w=0.8 l=0.5
+X5 a_129_n44# a_29_n141# a_n29_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X6 a_n187_n44# a_n287_n141# a_n345_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+X7 a_n345_n44# a_n445_n141# a_n503_n44# w_n697_n144# sky130_fd_pr__pfet_01v8 ad=0.116 pd=1.09 as=0.116 ps=1.09 w=0.8 l=0.5
+.ends
+.subckt sky130_fd_pr__nfet_01v8_T46REZ a_n187_n81# a_661_n107# a_287_n81# a_n761_n107#  a_n819_n81# a_761_n81# a_n661_n81# a_29_n107# a_n129_n107# a_129_n81# a_187_n107#  a_n287_n107# a_n29_n81# a_345_n107# a_603_n81# a_n503_n81# a_n445_n107# a_n345_n81#  a_445_n81# a_503_n107# a_n603_n107# VSUBS
+X0 a_n503_n81# a_n603_n107# a_n661_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X1 a_n29_n81# a_n129_n107# a_n187_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X2 a_761_n81# a_661_n107# a_603_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.145 pd=1.58 as=0.0725 ps=0.79 w=0.5 l=0.5
+X3 a_287_n81# a_187_n107# a_129_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X4 a_445_n81# a_345_n107# a_287_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X5 a_603_n81# a_503_n107# a_445_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X6 a_n661_n81# a_n761_n107# a_n819_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.145 ps=1.58 w=0.5 l=0.5
+X7 a_129_n81# a_29_n107# a_n29_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X8 a_n187_n81# a_n287_n107# a_n345_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+X9 a_n345_n81# a_n445_n107# a_n503_n81# VSUBS sky130_fd_pr__nfet_01v8 ad=0.0725 pd=0.79 as=0.0725 ps=0.79 w=0.5 l=0.5
+.ends
+.subckt mim_delay_cell inp inn outp outn vbias shil_in vdd vss
+XXshilcap shil_in m1_387_990# sky130_fd_pr__cap_mim_m3_1_PQAAJ2
+XXp_strip outn outp outn outp outp vdd vdd outp outn outn outp vdd outp outn outn  vdd vdd vdd sky130_fd_pr__pfet_01v8_ESAGDG
+XXn_strip outp vss m1_387_990# vss m1_387_990# m1_387_990# m1_387_990# inn inn outp  inn inn m1_387_990# inp m1_387_990# outn inp m1_387_990# outn inp inp vss sky130_fd_pr__nfet_01v8_T46REZ
+XXtail_strip vbias vbias vbias vbias vss vss vss vss m1_387_990# vss vss m1_387_990#  vss vss sky130_fd_pr__nfet_01v8_R2NGLW
+.ends
+.subckt sky130_fd_pr__nfet_01v8_4SDP88 a_n33_n257# a_n83_n169# a_25_n169# VSUBS
+X0 a_25_n169# a_n33_n257# a_n83_n169# VSUBS sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.25
+.ends
+.subckt sky130_fd_pr__pfet_01v8_2XB4JQ a_n33_n461# a_n83_n364# a_25_n364# w_n119_n464#
+X0 a_25_n364# a_n33_n461# a_n83_n364# w_n119_n464# sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.25
+.ends
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+XXn2_strip rst in ref_qn vss sky130_fd_pr__nfet_01v8_4SDP88
+XXn1_strip rst ip ref_qp vss sky130_fd_pr__nfet_01v8_4SDP88
+XXp2_strip rstb in ref_qn vdd sky130_fd_pr__pfet_01v8_2XB4JQ
+XXp1_strip rstb ip ref_qp vdd sky130_fd_pr__pfet_01v8_2XB4JQ
+.ends
+.subckt mim_ring_osc4 ip in shil_in ref_qp ref_qn qp qn rst vdd vbias rstb vss
+XXst1 ip in Xst2/inp Xst2/inn vbias shil_in vdd vss mim_delay_cell
+XXst3 qp qn Xst4/inp Xst4/inn vbias shil_in vdd vss mim_delay_cell
+XXst2 Xst2/inp Xst2/inn qp qn vbias shil_in vdd vss mim_delay_cell
+XXst4 Xst4/inp Xst4/inn in ip vbias shil_in vdd vss mim_delay_cell
+XXrst ip in ref_qp ref_qn rst rstb vdd vss rst_pi2_cell
+.ends
+.subckt tile_edge_cell ap an bp bn en_pos en_neg vk vss
+XCminusBA bn bp ap an en_neg vss coupler_gm_1way
+XCplusBA bp bn ap an en_pos vss coupler_gm_1way
+XCplusAB ap an bp bn en_pos vss coupler_gm_1way
+XCminusAB an ap bp bn en_neg vss coupler_gm_1way
+.ends
+.subckt sky130_fd_pr__pfet_01v8_Y3T362 a_n73_n264# a_n33_n361# a_15_n264# w_n109_n364#
+X0 a_15_n264# a_n33_n361# a_n73_n264# w_n109_n364# sky130_fd_pr__pfet_01v8 ad=0.87 pd=6.58 as=0.87 ps=6.58 w=3 l=0.15
+.ends
+.subckt sky130_fd_pr__nfet_01v8_PHZYD8 a_n73_n331# a_15_n331# a_n33_291# VSUBS
+X0 a_15_n331# a_n33_291# a_n73_n331# VSUBS sky130_fd_pr__nfet_01v8 ad=0.87 pd=6.58 as=0.87 ps=6.58 w=3 l=0.15
+.ends
+.subckt sky130_fd_pr__pfet_01v8_9EDCX3 a_n33_n461# a_15_n364# w_n109_n464# a_n73_n364#
+X0 a_15_n364# a_n33_n461# a_n73_n364# w_n109_n464# sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.15
+.ends
+.subckt sky130_fd_pr__nfet_01v8_MXKAYT a_15_n431# a_n33_391# a_n73_n431# VSUBS
+X0 a_15_n431# a_n33_391# a_n73_n431# VSUBS sky130_fd_pr__nfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.15
+.ends
+.subckt ps_quad_buf in out vdd vss
+XXp1_0 vdd in m1_562_672# vdd sky130_fd_pr__pfet_01v8_Y3T362
+XXp1_1 vdd in m1_562_672# vdd sky130_fd_pr__pfet_01v8_Y3T362
+XXn1 m1_562_672# vss in vss sky130_fd_pr__nfet_01v8_PHZYD8
+XXp2_0 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_1 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_2 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_3 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_5 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_4 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_6 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_7 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_10 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_8 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_11 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_9 m1_562_672# out vdd vdd sky130_fd_pr__pfet_01v8_9EDCX3
+XXn2_0 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_1 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_2 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_3 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_4 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_5 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+.ends
+.subckt target_tile2x2_v2 vdd vss vbias shil_clk rst rstb ref_qp ref_qn enp0 enn0 enp1 enn1 enp2 enn2 enp3 enn3 enp4 enn4 enp5 enn5 qp0 qn0 qp1 qn1 qp2 qn2 qp3 qn3
+X00 N00_p N00_n shil_quad ref_qp ref_qn qp0 qn0 rst vdd vbias rstb vss mim_ring_osc4
+X10 N10_p N10_n shil_quad ref_qp ref_qn qp1 qn1 rst vdd vbias rstb vss mim_ring_osc4
+X01 N01_p N01_n shil_quad ref_qp ref_qn qp2 qn2 rst vdd vbias rstb vss mim_ring_osc4
+X11 N11_p N11_n shil_quad ref_qp ref_qn qp3 qn3 rst vdd vbias rstb vss mim_ring_osc4
+XE0 N00_p N00_n N10_p N10_n enp0 enn0 vss vss tile_edge_cell
+XE1 N10_p N10_n N11_p N11_n enp1 enn1 vss vss tile_edge_cell
+XE2 N11_p N11_n N01_p N01_n enp2 enn2 vss vss tile_edge_cell
+XE3 N01_p N01_n N00_p N00_n enp3 enn3 vss vss tile_edge_cell
+XE4 N00_p N00_n N11_p N11_n enp4 enn4 vss vss tile_edge_cell
+XE5 N10_p N10_n N01_p N01_n enp5 enn5 vss vss tile_edge_cell
+XDN00 N00_p N00_n vss dummy_load_cell
+XDN10 N10_p N10_n vss dummy_load_cell
+XDN01 N01_p N01_n vss dummy_load_cell
+XDN11 N11_p N11_n vss dummy_load_cell
+Xdrv shil_clk shil_quad vdd vss ps_quad_buf
+.ends target_tile2x2_v2

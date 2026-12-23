@@ -1,0 +1,8 @@
+* Reference schematic netlist for Netgen LVS of rst_pi2_cell
+* Quadrature reset transmission gates (from spice/cells.spice diff_ring_osc4)
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+Xrst_np ip rst  ref_qp vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pp ip rstb ref_qp vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+Xrst_nn in rst  ref_qn vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pn in rstb ref_qn vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+.ends rst_pi2_cell

@@ -1,0 +1,57 @@
+* ============================================================================
+* Testbench 1: Single 4-Stage Differential Quadrature Ring Oscillator (Panel A)
+* Measures:
+*   - Oscillation frequency f0 (MHz)
+*   - Quadrature spacing (I+ vs Q+ vs I- vs Q-)
+*   - Average supply power (uW) at VDD = 1.8V
+* ============================================================================
+.include "models_bsim3.spice"
+.include "cells.spice"
+
+Vdd vdd 0 1.8
+Vss vss 0 0
+Vbias vbias 0 0.72
+Vshil vshil 0 0
+Vrst  rst  0 0
+Vrstb rstb 0 1.8
+
+Xosc ip in qp qn vbias vshil rst rstb vss vss vdd vss diff_ring_osc4 freq_scale=1.0
+
+* Tiny initial differential kick to break exact DC symmetry at t=0
+.ic v(ip)=1.4 v(in)=0.6 v(qp)=1.0 v(qn)=1.0
+
+.tran 0.5n 1.2u uic
+
+.control
+  run
+  let vdiff_i = v(ip) - v(in)
+  let vdiff_q = v(qp) - v(qn)
+  meas tran t_rise1 when vdiff_i=0 td=150n rise=1
+  meas tran t_rise2 when vdiff_i=0 td=150n rise=2
+  meas tran t_qrise when vdiff_q=0 td=150n rise=1
+  meas tran vmin_ip min v(ip) from=150n to=350n
+  meas tran vmax_ip max v(ip) from=150n to=350n
+  * Failed measurements leave no vector. Initialize dependent checks to fail.
+  let phase_q_deg = -1
+  let swing = 0
+  let period = t_rise2 - t_rise1
+  let freq_mhz = 1e-6 / period
+  let raw_deg = 360.0 * (t_qrise - t_rise1) / period
+  let phase_q_deg = raw_deg - 360.0 * floor(raw_deg / 360.0)
+  meas tran i_avg avg i(Vdd) from=150n to=380n
+  let p_uw = -i_avg * 1.8 * 1e6
+  let pj_per_cycle = p_uw * period * 1e6
+  echo "============================================================"
+  echo "PANEL A: SINGLE 4-STAGE DIFF QUADRATURE RING OSCILLATOR"
+  print freq_mhz period phase_q_deg vmin_ip vmax_ip p_uw pj_per_cycle
+  echo "============================================================"
+  let swing = vmax_ip - vmin_ip
+  if (swing < 0.5) | (phase_q_deg < 85) | (phase_q_deg > 95)
+    echo "OVERALL RESULT: FAILED"
+    quit 1
+  else
+    echo "OVERALL RESULT: PASS (QUADRATURE & SWING VERIFIED)"
+    quit 0
+  end
+.endc
+.end

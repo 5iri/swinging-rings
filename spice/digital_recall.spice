@@ -1,0 +1,28 @@
+* Fixed decoder for the three 4x4 pictures. Each of v, h, q drives four
+* equal pixels. The remaining four are always high. Inputs are active high.
+.include "phase_io.spice"
+
+* Is the number of ones in (a,b,c) greater than the count in (d,e)?
+* Each mux selects its first input on 0, its second on 1.
+.subckt more a b c d e y vp vn
+Xor  b  vp a ab_or  vp vn phase_mux
+Xand vn b  a ab_and vp vn phase_mux
+Xone   ab_or  vp     c one   vp vn phase_mux
+Xtwo   ab_and ab_or  c two   vp vn phase_mux
+Xthree vn     ab_and c three vp vn phase_mux
+Xd0 one two   d t0 vp vn phase_mux
+Xd1 two three d t1 vp vn phase_mux
+Xe  t0  t1    e y  vp vn phase_mux
+.ends
+
+* Compare each pair on five distinguishing bits. Two errors cannot
+* overturn a majority of five. The unused inputs vary by comparison.
+.subckt decode v0 v1 v2 h0 h1 h2 q0 q1 v h q vp vn
+Xvh v0 v1 v2 h0 h1 vh vp vn more
+Xvq v0 v1 v2 q0 q1 vq vp vn more
+Xhq h0 h1 h2 q0 q1 hq vp vn more
+Xv vn vq vh v vp vn phase_mux
+Xh hq vn vh h vp vn phase_mux
+Xn hq nhq vp vn phase_inv
+Xq nhq vn vq q vp vn phase_mux
+.ends

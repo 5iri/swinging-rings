@@ -1,0 +1,63 @@
+
+Circuit 1 cell sky130_fd_pr__nfet_01v8 and Circuit 2 cell sky130_fd_pr__nfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_01v8         |Circuit 2: sky130_fd_pr__nfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_01v8 and sky130_fd_pr__nfet_01v8 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__pfet_01v8 and Circuit 2 cell sky130_fd_pr__pfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_01v8         |Circuit 2: sky130_fd_pr__pfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_01v8 and sky130_fd_pr__pfet_01v8 are equivalent.
+Flattening unmatched subcell diff_delay_cell in circuit diff_ring_osc4_core (1)(4 instances)
+
+Class diff_ring_osc4_core (0):  Merged 63 parallel devices.
+Class diff_ring_osc4_core (1):  Merged 19 parallel devices.
+Subcircuit summary:
+Circuit 1: diff_ring_osc4_core             |Circuit 2: diff_ring_osc4_core             
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (76->21)           |sky130_fd_pr__nfet_01v8 (40->21)           
+sky130_fd_pr__pfet_01v8 (32->24)           |sky130_fd_pr__pfet_01v8 (24)               
+Number of devices: 45                      |Number of devices: 45                      
+Number of nets: 16                         |Number of nets: 16                         
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: diff_ring_osc4_core             |Circuit 2: diff_ring_osc4_core             
+-------------------------------------------|-------------------------------------------
+vdd                                        |vdd                                        
+ip                                         |ip                                         
+in                                         |in                                         
+qp                                         |qp                                         
+qn                                         |qn                                         
+vbias                                      |vbias                                      
+vshil                                      |vshil                                      
+vss                                        |vss                                        
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes diff_ring_osc4_core and diff_ring_osc4_core are equivalent.
+
+Final result: Circuits match uniquely.
+.

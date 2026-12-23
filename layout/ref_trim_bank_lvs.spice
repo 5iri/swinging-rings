@@ -1,0 +1,27 @@
+* Reference schematic for physical 4-bit switched-MIM ref_trim_bank LVS.
+* 4 binary-weighted differential MIM pairs (rip/rin sides), NMOS-switched to vss.
+* Unit C0 = 2.0x2.0 (~8 fF at ~2 fF/um2); weights 1x/2x/4x/8x per side.
+* Range per side: 0..120 fF (covers 0..60-90 fF with mid-code ~56-64 fF).
+* Switch: low-Ron NMOS W=4.0 L=0.15, gate = tk, drain = mid, source = vss.
+* Pin order MUST match GDS ports: rip rin t0 t1 t2 t3 vss
+.subckt ref_trim_bank rip rin t0 t1 t2 t3 vss
+* --- rip-side MIM caps (top terminal = rip rail on met4, bottom = mid) ---
+Xrp0 rip mid_r0 sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+Xrp1 rip mid_r1 sky130_fd_pr__cap_mim_m3_1 w=2 l=4
+Xrp2 rip mid_r2 sky130_fd_pr__cap_mim_m3_1 w=4 l=4
+Xrp3 rip mid_r3 sky130_fd_pr__cap_mim_m3_1 w=4 l=8
+* --- rin-side MIM caps ---
+Xrn0 rin mid_n0 sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+Xrn1 rin mid_n1 sky130_fd_pr__cap_mim_m3_1 w=2 l=4
+Xrn2 rin mid_n2 sky130_fd_pr__cap_mim_m3_1 w=4 l=4
+Xrn3 rin mid_n3 sky130_fd_pr__cap_mim_m3_1 w=4 l=8
+* --- NMOS switches (drain = mid, gate = tk, source = vss, bulk = vss) ---
+Xsw_r0 mid_r0 t0 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_r1 mid_r1 t1 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_r2 mid_r2 t2 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_r3 mid_r3 t3 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n0 mid_n0 t0 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n1 mid_n1 t1 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n2 mid_n2 t2 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n3 mid_n3 t3 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+.ends ref_trim_bank

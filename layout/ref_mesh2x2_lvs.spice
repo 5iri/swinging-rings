@@ -1,0 +1,47 @@
+* mesh2x2_local reference (4 rings + 6 1-way couplers, directed cycle+2diag)
+.subckt diff_delay_cell inp inn outp outn vbias vshil vdd vss
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xshil tail vshil vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+* Tied-off outer dummy fingers
+Xdp_l outn vdd outn vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdp_r outp vdd outp vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdn_l tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdn_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xds_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xds_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+.ends diff_delay_cell
+.subckt diff_ring_osc4_core ip in qp qn vbias vshil vdd vss
+Xst1 ip   in   s1p  s1n  vbias vshil vdd vss diff_delay_cell
+Xst2 s1p  s1n  qp   qn   vbias vshil vdd vss diff_delay_cell
+Xst3 qp   qn   s3p  s3n  vbias vshil vdd vss diff_delay_cell
+Xst4 s3p  s3n  in   ip   vbias vshil vdd vss diff_delay_cell
+.ends diff_ring_osc4_core
+.subckt coupler_gm_1way ip_a in_a ip_b in_b vk_bias vss
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xtab tab vk_bias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xdc_l in_b vss in_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdc_r ip_b vss ip_b vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+.ends coupler_gm_1way
+.subckt mesh2x2_local vdd vss vbias vshil vk
+X00 n00_p n00_n n00_qp n00_qn vbias vshil vdd vss diff_ring_osc4_core
+X10 n10_p n10_n n10_qp n10_qn vbias vshil vdd vss diff_ring_osc4_core
+X01 n01_p n01_n n01_qp n01_qn vbias vshil vdd vss diff_ring_osc4_core
+X11 n11_p n11_n n11_qp n11_qn vbias vshil vdd vss diff_ring_osc4_core
+Xc0 n00_p n00_n n10_p n10_n vk vss coupler_gm_1way
+Xc1 n10_p n10_n n11_p n11_n vk vss coupler_gm_1way
+Xc2 n11_p n11_n n01_p n01_n vk vss coupler_gm_1way
+Xc3 n01_p n01_n n00_p n00_n vk vss coupler_gm_1way
+Xc4 n00_p n00_n n11_p n11_n vk vss coupler_gm_1way
+Xc5 n10_p n10_n n01_p n01_n vk vss coupler_gm_1way
+.ends mesh2x2_local

@@ -1,0 +1,71 @@
+* ============================================================================
+* Testbench 2: 2-Oscillator Signed Coupling (+K In-Phase & -K Anti-Phase)
+* Tests BOTH +K (DNA=01) and -K (DNA=10) simultaneously on two pairs with
+* explicit 5% transistor mismatch (freq_scale=1.05 on slave oscillators!).
+* ============================================================================
+.include "models_bsim3.spice"
+.include "cells.spice"
+
+Vdd vdd 0 1.8
+Vss vss 0 0
+Vbias vbias 0 0.72
+Vshil vshil 0 0
+Vrst  rst  0 0
+Vrstb rstb 0 1.8
+Vkbias vk_bias 0 0.74
+
+* Pair 1: +K In-Phase Lock (starts ~180 deg apart -> must pull to 0 deg!)
+Xosc1a ip1a in1a qp1a qn1a vbias vshil rst rstb vss vss vdd vss diff_ring_osc4 freq_scale=1.00
+Xosc1b ip1b in1b qp1b qn1b vbias vshil rst rstb vss vss vdd vss diff_ring_osc4 freq_scale=1.05
+Xcoup_plus ip1a in1a ip1b in1b vk_bias vdd vss coupler_plus
+
+* Pair 2: -K Anti-Phase Lock (starts in-phase -> must push to 180 deg!)
+Xosc2a ip2a in2a qp2a qn2a vbias vshil rst rstb vss vss vdd vss diff_ring_osc4 freq_scale=1.00
+Xosc2b ip2b in2b qp2b qn2b vbias vshil rst rstb vss vss vdd vss diff_ring_osc4 freq_scale=1.05
+Xcoup_minus ip2a in2a ip2b in2b vk_bias vdd vss coupler_minus
+
+* Initial conditions: Pair 1 starts anti-phase (tests +K pull); Pair 2 starts in-phase (tests -K split)
+.ic v(ip1a)=1.4 v(in1a)=0.6 v(ip1b)=0.6 v(in1b)=1.4
+.ic v(ip2a)=1.4 v(in2a)=0.6 v(ip2b)=1.35 v(in2b)=0.65
+
+.tran 0.5n 600n uic
+
+.control
+  run
+  let d1a = v(ip1a) - v(in1a)
+  let d1b = v(ip1b) - v(in1b)
+  let d2a = v(ip2a) - v(in2a)
+  let d2b = v(ip2b) - v(in2b)
+
+  * Normalized phase correlation over last 250ns (+1 = 0 deg lock, -1 = 180 deg lock)
+  let prod_plus  = d1a * d1b
+  let prod_minus = d2a * d2b
+  let pwr1a = d1a * d1a
+  let pwr1b = d1b * d1b
+  let pwr2a = d2a * d2a
+  let pwr2b = d2b * d2b
+
+  meas tran num_p avg prod_plus  from=350n to=590n
+  meas tran den1a avg pwr1a      from=350n to=590n
+  meas tran den1b avg pwr1b      from=350n to=590n
+  meas tran num_m avg prod_minus from=350n to=590n
+  meas tran den2a avg pwr2a      from=350n to=590n
+  meas tran den2b avg pwr2b      from=350n to=590n
+
+  let corr_plus_K  = num_p / sqrt(den1a * den1b)
+  let corr_minus_K = num_m / sqrt(den2a * den2b)
+
+  echo "============================================================"
+  echo "PANEL B: 2-OSCILLATOR LOCKING UNDER 5% MISMATCH"
+  echo "  Expected: corr_plus_K -> +1.0 (in-phase), corr_minus_K -> -1.0 (anti-phase)"
+  print corr_plus_K corr_minus_K
+  echo "============================================================"
+  if (den1a < 0.10) | (den2a < 0.10) | (corr_plus_K < 0.90) | (corr_minus_K > -0.90)
+    echo "OVERALL RESULT: FAILED"
+    quit 1
+  else
+    echo "OVERALL RESULT: 2/2 PASS"
+    quit 0
+  end
+.endc
+.end

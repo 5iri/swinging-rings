@@ -1,0 +1,16 @@
+rises,expected,original_reader,revised_reader
+ABAB,1,1,1
+BABA,1,1,1
+ABBA,0,1,0
+BAAB,0,1,0
+AAB,0,0,0
+BBA,0,0,0
+ABB,0,1,0
+BAA,0,1,0
+,0,1,0
+A,0,1,0
+B,0,1,0
+AB,1,1,1
+BA,1,1,1
+ABBABA,0,1,0
+ABABAB,1,1,1

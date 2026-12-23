@@ -1,0 +1,8 @@
+* NGSPICE file created from rst_pi2_cell.ext - technology: sky130A
+
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+X0 ref_qn rst in vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.25
+X1 ref_qp rst ip vss sky130_fd_pr__nfet_01v8 ad=0.58 pd=4.58 as=0.58 ps=4.58 w=2 l=0.25
+X2 ref_qn rstb in vdd sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.25
+X3 ref_qp rstb ip vdd sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.25
+.ends

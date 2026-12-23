@@ -1,0 +1,34 @@
+Frozen three-synapse ternary neuron with binary input phases
+.include "models.spice"
+.include "cells.spice"
+.include "phase_io.spice"
+.include "physical_shil.spice"
+.param buf_input_scale=0.55
+Vrail vdd 0 1.8
+* Free run, then clamp the output to the buffered reference Q for a neutral cue.
+Vreset rst 0 PWL(0 0 450n 0 451n 1.8 650n 1.8 651n 0)
+Xrstb vdd 0 rst rstb vdd 0 phase_mux
+Vapply apply 0 PWL(0 0 652n 0 653n 1.8)
+Vanneal anneal 0 PWL(0 0 798n 0 800n 1.8)
+Xbias rp rn rqp rqn anneal vb va vdd 0 ps_shil
+Xref mp mn mqp mqn vb 0 0 vdd 0 0 vdd 0 diff_ring_osc4
+Xri mp mn rp rn vb vdd 0 diff_iso_buf
+Xrq mqp mqn rqp rqn vb vdd 0 diff_iso_buf
+* Frequency is measured directly before reset with actual input/readout loading.
+Xout op on oqp oqn va 0 rst rstb rqp rqn vdd 0 diff_ring_osc4 freq_scale=@SCALE@
+Xclk rqp rqn clk vdd 0 phase_sense
+Xread op on clk bit vdd 0 phase_readout
+Cbit bit 0 4f
+* Positive vote asserts the output phase bit at the reference-I peak.
+* One input mux drives both signed injection banks. An omitted weight disables both.
+.include "votes.spice"
+.ic v(mp)=1.45 v(mn)=0.55 v(op)=0.60 v(on)=1.40
+.tran 0.4n 2.053u uic
+.control
+run
+set wr_singlescale
+let watts = -1.8*i(Vrail)-v(rst)*i(Vreset)-v(apply)*i(Vapply)-v(anneal)*i(Vanneal)
+wrdata wave.txt watts v(rp,rn) v(op,on) v(clk) v(bit)
+quit
+.endc
+.end

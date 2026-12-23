@@ -1,0 +1,28 @@
+* Reference schematic netlist for Netgen LVS (v0.2 Analog-Grade: Abutted + Dummies)
+.subckt diff_delay_cell inp inn outp outn vbias vshil vdd vss
+* Active devices (exact SKY130A sizing from spice/cells.spice; Netgen merges parallel fingers)
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xshil tail vshil vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+* Tied-off outer dummy fingers (zero Vds, gate tied to supply -> OFF; cancels LOD/STI & OPC)
+Xdp_l outn vdd outn vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdp_r outp vdd outp vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdn_l tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdn_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xds_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+Xds_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+.ends diff_delay_cell
+
+.subckt diff_ring_osc4_core ip in qp qn vbias vshil vdd vss
+Xst1 ip   in   s1p  s1n  vbias vshil vdd vss diff_delay_cell
+Xst2 s1p  s1n  qp   qn   vbias vshil vdd vss diff_delay_cell
+Xst3 qp   qn   s3p  s3n  vbias vshil vdd vss diff_delay_cell
+Xst4 s3p  s3n  in   ip   vbias vshil vdd vss diff_delay_cell
+.ends diff_ring_osc4_core

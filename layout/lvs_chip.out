@@ -1,0 +1,71 @@
+
+Circuit 1 cell sky130_fd_pr__nfet_01v8 and Circuit 2 cell sky130_fd_pr__nfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__nfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__nfet_01v8         |Circuit 2: sky130_fd_pr__nfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__nfet_01v8 and sky130_fd_pr__nfet_01v8 are equivalent.
+
+Circuit 1 cell sky130_fd_pr__pfet_01v8 and Circuit 2 cell sky130_fd_pr__pfet_01v8 are black boxes.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+Warning: Equate pins:  cell sky130_fd_pr__pfet_01v8 is a placeholder, treated as a black box.
+
+Subcircuit pins:
+Circuit 1: sky130_fd_pr__pfet_01v8         |Circuit 2: sky130_fd_pr__pfet_01v8         
+-------------------------------------------|-------------------------------------------
+1                                          |1                                          
+2                                          |2                                          
+3                                          |3                                          
+4                                          |4                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes sky130_fd_pr__pfet_01v8 and sky130_fd_pr__pfet_01v8 are equivalent.
+Flattening unmatched subcell diff_ring_osc4_core in circuit kuramoto_xor_core (1)(7 instances)
+Flattening unmatched subcell diff_delay_cell in circuit kuramoto_xor_core (1)(28 instances)
+Flattening unmatched subcell coupler_gm_1way in circuit kuramoto_xor_core (1)(27 instances)
+
+Class kuramoto_xor_core (0):  Merged 622 parallel devices.
+Class kuramoto_xor_core (1):  Merged 233 parallel devices.
+Subcircuit summary:
+Circuit 1: kuramoto_xor_core               |Circuit 2: kuramoto_xor_core               
+-------------------------------------------|-------------------------------------------
+sky130_fd_pr__nfet_01v8 (802->236)         |sky130_fd_pr__nfet_01v8 (469->236)         
+sky130_fd_pr__pfet_01v8 (224->168)         |sky130_fd_pr__pfet_01v8 (168)              
+Number of devices: 404                     |Number of devices: 404                     
+Number of nets: 121                        |Number of nets: 121                        
+---------------------------------------------------------------------------------------
+Resolving symmetries by property value.
+Resolving symmetries by pin name.
+Netlists match uniquely.
+
+Subcircuit pins:
+Circuit 1: kuramoto_xor_core               |Circuit 2: kuramoto_xor_core               
+-------------------------------------------|-------------------------------------------
+vbias_ref                                  |vbias_ref                                  
+vbias_arr                                  |vbias_arr                                  
+vdd                                        |vdd                                        
+vshil                                      |vshil                                      
+in_a_p                                     |in_a_p                                     
+in_a_n                                     |in_a_n                                     
+in_b_n                                     |in_b_n                                     
+in_b_p                                     |in_b_p                                     
+vk_bias                                    |vk_bias                                    
+vss                                        |vss                                        
+ref_p                                      |ref_p                                      
+ref_n                                      |ref_n                                      
+out_n                                      |out_n                                      
+out_p                                      |out_p                                      
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes kuramoto_xor_core and kuramoto_xor_core are equivalent.
+
+Final result: Circuits match uniquely.
+.

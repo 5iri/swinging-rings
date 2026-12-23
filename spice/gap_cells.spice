@@ -1,0 +1,68 @@
+* Pulse-gap audit. Inputs u and d are ideal, externally generated pulses.
+.subckt savebit d clk rst q vp vn
+Xclk clk cb vp vn phase_inv
+Xmin d m cb clk vp vn phase_tg
+Xmi m mb vp vn phase_inv
+Xmo mb mt vp vn phase_inv
+Xmfb mt m clk cb vp vn phase_tg
+Xsin mt s clk cb vp vn phase_tg
+Xsi s sb vp vn phase_inv
+Xso sb rst q vp vn nr
+Xsfb q s cb clk vp vn phase_tg
+.ends
+
+.subckt stage a b src vp vn
+Xn b a vn vn sky130_fd_pr__nfet_01v8 w=0.42 l={len}
+Xp b a src vp sky130_fd_pr__pfet_01v8 w={pw} l={len}
+.ends
+
+.subckt clock en off tap c vp vn
+Xg vg off vp vp sky130_fd_pr__pfet_01v8 w=1.68 l=0.15
+X0 c a vg vp vn stage
+X1 a b vp vp vn stage
+X2 b c vp vp vn stage
+* clamp all three
+Xra a off vn vn sky130_fd_pr__nfet_01v8 w=1.68 l=0.15
+Xrb b en vp vp sky130_fd_pr__pfet_01v8 w=3.36 l=0.15
+Xrc c off vn vn sky130_fd_pr__nfet_01v8 w=1.68 l=0.15
+Xtap b tap vp vn phase_inv
+.ends
+
+.subckt counter tick off tap dd vn
+* Binary count 0..4. The carry into 4 toggles the window bit.
+* 10 distinct states need at least four binary flip-flops.
+Xf0 d0 tick off q0 dd vn savebit
+Xd0 q0 q2 d0 dd vn nr
+Xi0 q0 n0 dd vn phase_inv
+Xf1 n1 n0 off q1 dd vn clear_dff
+Xi1 q1 n1 dd vn phase_inv
+Xand n0 n1 carry dd vn nr
+Xf2 carry tick off q2 dd vn savebit
+Xi3 tap n3 dd vn phase_inv
+Xtoggle tap n3 carry d3 dd vn phase_mux
+Xf3 d3 tick off tap dd vn savebit
+.ends
+
+* Hold the sign of the last event. Each new event restarts the timer.
+Xclose d r go dd 0 nr
+Xstop go stop dd 0 phase_inv
+Xhold stop neg arm dd 0 nr
+Xnot arm u neg dd 0 nr
+Xany u d quiet dd 0 nr
+Xev quiet event dd 0 phase_inv
+Xactive seen event blank dd 0 nr
+Xen event blank en dd 0 nr
+Xoff en off dd 0 phase_inv
+
+* Two sticky decisions with the same output load for every circuit.
+Xt tap tapb dd 0 phase_inv
+Xat tapb neg valid0 dd 0 nr
+Xbt tapb arm valid6 dd 0 nr
+Xadd valid0 bit resultb dd 0 nr
+Xor resultb result dd 0 phase_inv
+Xsave result d r bit dd 0 savebit
+Cload bit 0 4f
+Xadd6 valid6 six result6b dd 0 nr
+Xor6 result6b result6 dd 0 phase_inv
+Xsave6 result6 u r six dd 0 savebit
+Cload6 six 0 4f

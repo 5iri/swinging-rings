@@ -1,0 +1,20 @@
+Reciprocal signed quadrature coupling, two SKY130A rings
+.include "models.spice"
+.include "cells.spice"
+Vdd vdd 0 1.8
+Vbias vb 0 0.72
+Venable vk 0 PWL(0 0 400n 0 405n {drive})
+Xa ap an aqp aqn vb 0 0 vdd 0 0 vdd 0 diff_ring_osc4
+Xb bp bn bqp bqn vb 0 0 vdd 0 0 vdd 0 diff_ring_osc4 freq_scale={size_b}
+* Q lags I. A's inverted Q advances B; the reciprocal injection uses B's Q.
+Xab @AQ@ bp bn vk vdd 0 coupler_plus_1way
+Xba @BQ@ ap an vk vdd 0 coupler_plus_1way
+.ic v(ap)=1.42 v(an)=0.55 v(bp)=1.38 v(bn)=0.6
+.tran 0.35n 2u uic
+.control
+run
+set wr_singlescale
+wrdata wave.txt v(ap,an) v(bp,bn) i(Vdd)
+quit
+.endc
+.end

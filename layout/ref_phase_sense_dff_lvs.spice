@@ -1,0 +1,27 @@
+* Reference schematic netlist for phase_sense_dff LVS (W3 A1).
+* Exact copy of the phase_sense_dff subckt in layout/target_tile2x2_lvs.spice
+* (golden W2 target): 7-FET diff sense + 4-FET clocked inverter + 2-FET clk
+* inverter + 4-FET static latch + 4-FET q/qn buffer = 21 FETs.
+.subckt phase_sense_dff ip in clk q qn vbias vdd vss
+Xdi1 di ip tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdi2 dq in tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdt tail_s vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xcm1 di di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xcm2 dq di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xse1 sout dq vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15
+Xse2 sout dq vss vss sky130_fd_pr__nfet_01v8 w=1 l=0.15
+Xci_ptop mid_a clk_n vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xci_pmid mid sout mid_a vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xci_nmid mid sout mid_b vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xci_nbot mid_b clk vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+Xinv_clk clk_n clk vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xinv_clkn clk_n clk vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.15
+Xl1 latch mid vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xl2 latch mid vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xl3 mid latch vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xl4 mid latch vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xo1 q latch vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xo2 q latch vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xob1 qn q vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xob2 qn q vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+.ends phase_sense_dff

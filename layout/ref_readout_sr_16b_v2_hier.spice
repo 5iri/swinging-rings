@@ -1,0 +1,19 @@
+* Hierarchical reference for readout_sr_16b_v2 (16x ro_bit_cell).
+.subckt readout_sr_16b_v2 d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 s_in sout sclk sclkb par_load rst_n vdd vss
+Xb0 d0 s_in par_load sclk sclkb rst_n q0 vdd vss ro_bit_cell
+Xb1 d1 q0 par_load sclk sclkb rst_n q1 vdd vss ro_bit_cell
+Xb2 d2 q1 par_load sclk sclkb rst_n q2 vdd vss ro_bit_cell
+Xb3 d3 q2 par_load sclk sclkb rst_n q3 vdd vss ro_bit_cell
+Xb4 d4 q3 par_load sclk sclkb rst_n q4 vdd vss ro_bit_cell
+Xb5 d5 q4 par_load sclk sclkb rst_n q5 vdd vss ro_bit_cell
+Xb6 d6 q5 par_load sclk sclkb rst_n q6 vdd vss ro_bit_cell
+Xb7 d7 q6 par_load sclk sclkb rst_n q7 vdd vss ro_bit_cell
+Xb8 d8 q7 par_load sclk sclkb rst_n q8 vdd vss ro_bit_cell
+Xb9 d9 q8 par_load sclk sclkb rst_n q9 vdd vss ro_bit_cell
+Xb10 d10 q9 par_load sclk sclkb rst_n q10 vdd vss ro_bit_cell
+Xb11 d11 q10 par_load sclk sclkb rst_n q11 vdd vss ro_bit_cell
+Xb12 d12 q11 par_load sclk sclkb rst_n q12 vdd vss ro_bit_cell
+Xb13 d13 q12 par_load sclk sclkb rst_n q13 vdd vss ro_bit_cell
+Xb14 d14 q13 par_load sclk sclkb rst_n q14 vdd vss ro_bit_cell
+Xb15 d15 q14 par_load sclk sclkb rst_n sout vdd vss ro_bit_cell
+.ends readout_sr_16b_v2

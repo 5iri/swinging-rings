@@ -1,0 +1,86 @@
+* NGSPICE file created from ps_quad_buf.ext - technology: sky130A
+
+.subckt sky130_fd_pr__pfet_01v8_Y3T362 a_n73_n264# a_n33_n361# a_15_n264# w_n109_n364#
++ VSUBS
+X0 a_15_n264# a_n33_n361# a_n73_n264# w_n109_n364# sky130_fd_pr__pfet_01v8 ad=0.87 pd=6.58 as=0.87 ps=6.58 w=3 l=0.15
+C0 w_n109_n364# a_n33_n361# 0.07037f
+C1 w_n109_n364# a_n73_n264# 0.03274f
+C2 w_n109_n364# a_15_n264# 0.03274f
+C3 a_n33_n361# a_n73_n264# 0.04918f
+C4 a_n33_n361# a_15_n264# 0.04918f
+C5 a_n73_n264# a_15_n264# 0.49655f
+C6 a_15_n264# VSUBS 0.24409f
+C7 a_n73_n264# VSUBS 0.24409f
+C8 a_n33_n361# VSUBS 0.11811f
+C9 w_n109_n364# VSUBS 0.49835f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_PHZYD8 a_n73_n331# a_15_n331# a_n33_291# VSUBS
+X0 a_15_n331# a_n33_291# a_n73_n331# VSUBS sky130_fd_pr__nfet_01v8 ad=0.87 pd=6.58 as=0.87 ps=6.58 w=3 l=0.15
+C0 a_n33_291# a_n73_n331# 0.05015f
+C1 a_n33_291# a_15_n331# 0.05015f
+C2 a_n73_n331# a_15_n331# 0.49655f
+C3 a_15_n331# VSUBS 0.26881f
+C4 a_n73_n331# VSUBS 0.26881f
+C5 a_n33_291# VSUBS 0.17787f
+.ends
+
+.subckt sky130_fd_pr__pfet_01v8_9EDCX3 a_n33_n461# a_15_n364# w_n109_n464# a_n73_n364#
++ VSUBS
+X0 a_15_n364# a_n33_n461# a_n73_n364# w_n109_n464# sky130_fd_pr__pfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.15
+C0 w_n109_n464# a_n33_n461# 0.07081f
+C1 w_n109_n464# a_n73_n364# 0.04347f
+C2 w_n109_n464# a_15_n364# 0.04347f
+C3 a_n33_n461# a_n73_n364# 0.06211f
+C4 a_n33_n461# a_15_n364# 0.06211f
+C5 a_n73_n364# a_15_n364# 0.66124f
+C6 a_15_n364# VSUBS 0.31635f
+C7 a_n73_n364# VSUBS 0.31635f
+C8 a_n33_n461# VSUBS 0.11696f
+C9 w_n109_n464# VSUBS 0.62915f
+.ends
+
+.subckt sky130_fd_pr__nfet_01v8_MXKAYT a_15_n431# a_n33_391# a_n73_n431# VSUBS
+X0 a_15_n431# a_n33_391# a_n73_n431# VSUBS sky130_fd_pr__nfet_01v8 ad=1.16 pd=8.58 as=1.16 ps=8.58 w=4 l=0.15
+C0 a_n33_391# a_n73_n431# 0.06307f
+C1 a_n33_391# a_15_n431# 0.06307f
+C2 a_n73_n431# a_15_n431# 0.66124f
+C3 a_15_n431# VSUBS 0.34782f
+C4 a_n73_n431# VSUBS 0.34782f
+C5 a_n33_391# VSUBS 0.17667f
+.ends
+
+.subckt ps_quad_buf in out vdd vss
+XXp1_0 vdd in m1_562_672# vdd vss sky130_fd_pr__pfet_01v8_Y3T362
+XXp1_1 vdd in m1_562_672# vdd vss sky130_fd_pr__pfet_01v8_Y3T362
+XXn1 m1_562_672# vss in vss sky130_fd_pr__nfet_01v8_PHZYD8
+XXp2_0 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_1 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_2 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_3 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_5 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_4 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_6 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_7 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_10 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_8 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_11 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXp2_9 m1_562_672# out vdd vdd vss sky130_fd_pr__pfet_01v8_9EDCX3
+XXn2_0 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_1 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_2 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_3 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_4 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+XXn2_5 vss m1_562_672# out vss sky130_fd_pr__nfet_01v8_MXKAYT
+C0 vdd in 0.4154f
+C1 vdd m1_562_672# 3.50292f
+C2 vdd out 5.89614f
+C3 in m1_562_672# 0.66206f
+C4 in out 0.00502f
+C5 m1_562_672# out 1.59114f
+C6 out vss -1.01566f
+C7 m1_562_672# vss -1.3577f
+C8 in vss 0.0104f
+C9 vdd vss 21.8361f
+.ends
+

@@ -1,0 +1,44 @@
+* Reference schematic for Netgen LVS of tile_edge_cell_v2 + dummy_load_cell_v2
+* HIERARCHICAL (mirrors Wave-2 coupler-subcircuit structure that guides
+* netgen's symmetry resolution; layout stays flat, netgen flattens ref).
+* tile_edge_cell_v2: programmable reciprocal signed coupler, genuine analog
+* vk tail bias (0.72V) + stacked series en_pos/en_neg switches.
+
+.subckt tile_row_v2 g0 d0 g3 d3 vk en vss
+* one bidirectional bank: diff pair + tail (tg-biased) + stacked switch (en)
+* + analog mux: pass FET (en-gated, vk->tg) + bleed FET (vk-gated, tg->vss)
+* (netgen permutes S/D; pin order here is nominal)
+XF0 d0 g0 tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+XF3 d3 g3 tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+XT tab tg mid vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+XS mid en vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+XP vk en tg vss sky130_fd_pr__nfet_01v8 w=0.42 l=1.0
+XB tg vk vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=1.0
+.ends tile_row_v2
+
+.subckt tile_edge_cell_v2 ap an bp bn en_pos en_neg vk vss
+* Row 0: PlusAB (crossed ap->bn, an->bp), switch <- en_pos
+Xr0 ap bn an bp vk en_pos vss tile_row_v2
+* Row 1: PlusBA (crossed bp->an, bn->ap), switch <- en_pos
+Xr1 bn ap bp an vk en_pos vss tile_row_v2
+* Row 2: MinusAB (straight an->bn, ap->bp), switch <- en_neg
+Xr2 an bn ap bp vk en_neg vss tile_row_v2
+* Row 3: MinusBA (straight bn->an, bp->ap), switch <- en_neg
+Xr3 bn an bp ap vk en_neg vss tile_row_v2
+.ends tile_edge_cell_v2
+
+.subckt dummy_row_v2 gp dp gn dn vss
+* one diode pair + tail/switch stack (gates -> vss = AC ground)
+XF0 dp gp tab vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.5
+XF3 dn gn tab vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.5
+XT tab vss mid vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+XS mid vss vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+.ends dummy_row_v2
+
+.subckt dummy_load_cell_v2 p n vss
+* Rows 0,1: diodes p on F0, n on F3; rows 2,3: swapped
+Xd0 p p n n vss dummy_row_v2
+Xd1 p p n n vss dummy_row_v2
+Xd2 n n p p vss dummy_row_v2
+Xd3 n n p p vss dummy_row_v2
+.ends dummy_load_cell_v2

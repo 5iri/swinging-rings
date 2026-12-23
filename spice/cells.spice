@@ -1,0 +1,133 @@
+* Shared circuit. MOS wrapper widths and lengths are in micrometers.
+* ============================================================================
+* 1. Current-Starved Differential Delay Cell (Panel A)
+*    - Diode-connected PMOS loads (Mpd1/Mpd2) set positive load resistance
+*    - Weak cross-coupled PMOS (Mpx1/Mpx2, 0.5x) enforces strict differential
+*      balance without DC latch-up (gm_xc < gm_diode)
+*    - Tail current mirror Mtail (from ua[0] Vbias) sets f0 & uW power
+*    - Parallel Mshil on natural 2*f0 tail node injects SHIL cleanly!
+*    - Pelgrom-aware L = 0.5um minimizes SKY130 Vth mismatch
+* ============================================================================
+.subckt diff_delay_cell inp inn outp outn vbias vshil vdd vss params: w_scale=1.0 c_load=20f
+* Differential NMOS input pair
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w='2.0 * w_scale' l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w='2.0 * w_scale' l=0.5
+
+* Diode-connected PMOS symmetric loads
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w='1.6 * w_scale' l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w='1.6 * w_scale' l=0.5
+
+* Weak cross-coupled PMOS pair (enforces clean differential rail swing)
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w='0.8 * w_scale' l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w='0.8 * w_scale' l=0.5
+
+* Tail current starving transistor (controlled by global ua[0] Vbias)
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w='2.4 * w_scale' l=0.8
+
+* Parallel 2*f0 SHIL injection transistor on natural second-harmonic tail node
+Xshil tail vshil vss vss sky130_fd_pr__nfet_01v8 w='0.8 * w_scale' l=0.5
+
+* Explicit parasitic/routing node capacitance (post-layout realistic SKY130 load)
+Cpar_n outn vss 'c_load'
+Cpar_p outp vss 'c_load'
+.ends diff_delay_cell
+
+* ============================================================================
+* 2. 4-Stage Differential Quadrature Ring Oscillator (Panel A)
+*    - 4 identical delay cells with ONE 180-deg differential cross-over
+*      from Stage 4 back to Stage 1 -> guaranteed 0, 90, 180, 270 deg taps!
+*    - Outputs: ip (0 deg), qp (90 deg), in (180 deg), qn (270 deg)
+*    - Includes built-in pi/2 reset transmission gates (clamps to ref_qp/ref_qn
+*      when rst=VDD so oscillators start at 90 deg neutral point, breaking
+*      the sin(pi)=0 unstable saddle point!)
+* ============================================================================
+.subckt diff_ring_osc4 ip in qp qn vbias vshil rst rstb ref_qp ref_qn vdd vss params: freq_scale=1.0
+* Stage 1 -> Stage 2 (45 deg shift)
+Xst1 ip   in   s1p  s1n  vbias vshil vdd vss diff_delay_cell w_scale='freq_scale' c_load=18f
+* Stage 2 -> Stage 3 (90 deg = Q+/Q-)
+Xst2 s1p  s1n  qp   qn   vbias vshil vdd vss diff_delay_cell w_scale='freq_scale' c_load=18f
+* Stage 3 -> Stage 4 (135 deg)
+Xst3 qp   qn   s3p  s3n  vbias vshil vdd vss diff_delay_cell w_scale='freq_scale' c_load=18f
+* Stage 4 -> Stage 1 WITH 180-deg Differential Cross-Over (s3p->in, s3n->ip)!
+Xst4 s3p  s3n  in   ip   vbias vshil vdd vss diff_delay_cell w_scale='freq_scale' c_load=18f
+
+* Built-in pi/2 Quadrature Reset Switches (DRAIN GATE SOURCE BULK!)
+Xrst_np ip rst  ref_qp vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pp ip rstb ref_qp vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+Xrst_nn in rst  ref_qn vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pn in rstb ref_qn vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+.ends diff_ring_osc4
+
+* ============================================================================
+* 3. Constant-Load Bidirectional gm Current-Injection Coupler (Panel B)
+*    Why gm current-injection beats bare transmission gates in real silicon:
+*      1. High output impedance (r_o >> R_L) -> ZERO shunt resistive loading,
+*         so adding 5 couplers does NOT speed up f0 or collapse swing!
+*      2. Identical input gate capacitance whether DNA = 00 (OFF), 01 (+K),
+*         or 10 (-K) -> ZERO weight-dependent frequency detuning!
+*      3. Pure differential polarity swap gives exact symmetric +K / -K!
+*    Bias: vk_bias sets coupling tail current I_K (controlled by ua[1]).
+* ============================================================================
+.subckt coupler_plus ip_a in_a ip_b in_b vk_bias vdd vss params: w_gm=0.8u w_tail=1.2u
+* A -> B (+K: ip_a HIGH pulls in_b LOW => ip_b locks in-phase with ip_a!)
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtab tab  vk_bias vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+* B -> A (+K: symmetric bidirectional)
+Xba1 in_a ip_b tba vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xba2 ip_a in_b tba vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtba tba  vk_bias vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+.ends coupler_plus
+
+.subckt coupler_minus ip_a in_a ip_b in_b vk_bias vdd vss params: w_gm=0.8u w_tail=1.2u
+* A -> B (-K: ip_a HIGH pulls ip_b LOW => ip_b locks 180 deg anti-phase!)
+Xab1 ip_b ip_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xab2 in_b in_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtab tab  vk_bias vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+* B -> A (-K: symmetric bidirectional)
+Xba1 ip_a ip_b tba vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xba2 in_a in_b tba vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtba tba  vk_bias vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+.ends coupler_minus
+
+.subckt coupler_off ip_a in_a ip_b in_b vk_bias vdd vss params: w_gm=0.8u w_tail=1.2u
+* Identical diff-pair transistors with tail gate tied to VSS (0uA, EXACT matched cap!)
+* Tie unused drain-side gates cleanly so OFF coupler never creates a shunt path.
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtab tab  vss  vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+Xba1 in_a ip_b tba vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xba2 ip_a in_b tba vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtba tba  vss  vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+.ends coupler_off
+
+* Common-mode-matched dummy load for Master REF:
+* Pure DC tail bleed (I_K/2 per rail, high-Z r_o -> zero AC conductance!) +
+* exact matched drain capacitance on Stage 4 -> tracks array f0 across ALL PVT corners!
+.subckt coupler_ref_match ip_a in_a vk_bias vdd vss params: w_tail=1.2u
+Xdum1 ip_a vk_bias vss vss sky130_fd_pr__nfet_01v8 w='0.5*w_tail/1u' l=0.8
+Xdum2 in_a vk_bias vss vss sky130_fd_pr__nfet_01v8 w='0.5*w_tail/1u' l=0.8
+.ends coupler_ref_match
+
+* One-way gm injectors for Clamped Inputs (REF, IN A, IN B -> Hidden):
+* High-Z gate input on A prevents downstream oscillators from pulling REF/Inputs!
+.subckt coupler_plus_1way ip_a in_a ip_b in_b vk_bias vdd vss params: w_gm=0.8u w_tail=1.2u
+Xab1 in_b ip_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xab2 ip_b in_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtab tab  vk_bias vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+.ends coupler_plus_1way
+
+.subckt coupler_minus_1way ip_a in_a ip_b in_b vk_bias vdd vss params: w_gm=0.8u w_tail=1.2u
+Xab1 ip_b ip_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xab2 in_b in_a tab vss sky130_fd_pr__nfet_01v8 w='w_gm/1u' l=0.5
+Xtab tab  vk_bias vss vss sky130_fd_pr__nfet_01v8 w='w_tail/1u' l=0.8
+.ends coupler_minus_1way
+
+* ============================================================================
+* 4. One-Way Matched Differential Isolation Buffer
+*    Small input stage minimizes loading on Master REF!
+* ============================================================================
+.subckt diff_iso_buf inp inn outp outn vbias vdd vss
+Xdb1 inp  inn  midp midn vbias vss vdd vss diff_delay_cell w_scale='buf_input_scale' c_load=1f
+Xdb2 midp midn outp outn vbias vss vdd vss diff_delay_cell w_scale=1.50 c_load=2f
+.ends diff_iso_buf

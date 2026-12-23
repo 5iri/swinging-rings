@@ -1,0 +1,26 @@
+* Reference schematic netlist for ps_det2f LVS (W5D FIX: SS 85C starvation)
+* FixD (DRC-clean, no mirror growth): stronger bias (resn 0.6/8) + tail 4/0.8,
+* weaker PMOS load (cm/co 1/0.5), balanced output (bp 8/0.15, bn 8/0.15).
+.subckt ps_det2f ip in qp qn en vb wave vdd vss
+Xresn pb vdd vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=8
+Xmaster pb pb vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=1
+Xmirror vb pb vdd vdd sky130_fd_pr__pfet_01v8 w=3 l=1
+Xbias vb vb vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xip vdd ip di vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xin vdd in di vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xqp vdd qp dq vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xqn vdd qn dq vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xdis di vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+Xdqs dq vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+Xci mir di st vss sky130_fd_pr__nfet_01v8 w=3 l=0.5
+Xcq out dq st vss sky130_fd_pr__nfet_01v8 w=3 l=0.5
+Xct st vb vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.8
+Xcm mir mir vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xco out mir vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xnp1 mid out vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xnp2 mid en vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xnn1 mid out stack vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+Xnn2 stack en vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+Xbp wave mid vdd vdd sky130_fd_pr__pfet_01v8 w=8 l=0.15
+Xbn wave mid vss vss sky130_fd_pr__nfet_01v8 w=8 l=0.15
+.ends ps_det2f

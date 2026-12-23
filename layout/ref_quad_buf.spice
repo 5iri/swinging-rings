@@ -1,0 +1,10 @@
+* Reference schematic netlist for ps_quad_buf LVS
+.subckt ps_boost in out vdd vss
+Xip mid in vdd vdd sky130_fd_pr__pfet_01v8 w=6 l=0.15
+Xin mid in vss vss sky130_fd_pr__nfet_01v8 w=3 l=0.15
+Xop out mid vdd vdd sky130_fd_pr__pfet_01v8 w=48 l=0.15
+Xon out mid vss vss sky130_fd_pr__nfet_01v8 w=24 l=0.15
+.ends ps_boost
+.subckt ps_quad_buf in out vdd vss
+X0 in out vdd vss ps_boost
+.ends ps_quad_buf

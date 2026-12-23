@@ -1,0 +1,224 @@
+* ============================================================================
+* Single-Die Sequential 4-Input XOR Verification Bench (SKY130 / BSIM3)
+* ============================================================================
+* Evaluates ALL FOUR XOR truth-table cases sequentially on ONE physical die
+* (1 Xref + 1 Xbuf_i + 1 Xbuf_q + 6 array oscillators Xo3..Xo8 + 21 couplers),
+* eliminating the 4-die p^4 confounding of tb_xor_9osc.spice under local
+* Monte Carlo mismatch (tt_mm).
+*
+* All oscillators use freq_scale=1.00 (no hardcoded synthetic mismatch stacked
+* on top of PDK local mismatch).
+*
+* Sequential Timing Protocol (total = 3300ns):
+*   0..100ns: Master REF startup warmup (so Case 0 sees steady-state REF!)
+*   4 identical 800ns windows starting at t_k = 100, 900, 1700, 2500 ns:
+*     [t_k +   0n .. t_k +  60n]: Inputs switch at t_k while RST_pi/2 is HIGH
+*                                 (60ns clamp to REF 90 deg erases prior state),
+*                                 shil_env = 0.
+*     [t_k +  60n .. t_k + 260n]: Free continuous-phase relaxation (shil_env=0).
+*     [t_k + 260n .. t_k + 460n]: Smooth SHIL annealing ramp (shil_env: 0 -> 1).
+*     [t_k + 460n .. t_k + 780n]: 320ns measurement window (shil_env=1.0).
+*     [t_k + 780n .. t_k + 795n]: shil_env ramps cleanly 1 -> 0 before next case.
+*
+* Case order (reverse_order=0): k=0:(0,0), k=1:(0,1), k=2:(1,0), k=3:(1,1)
+* Case order (reverse_order=1): k=0:(1,1), k=1:(1,0), k=2:(0,1), k=3:(0,0)
+* ============================================================================
+.include "models_bsim3.spice"
+.include "cells.spice"
+
+.param use_shil=1
+.param shil_amp=0.11
+.param shil_offset=0.0
+.param reverse_order=0
+
+Vdd    vdd     0 1.8
+Vss    vss     0 0
+Vbias  vbias   0 0.72
+Vkbias vk_bias 0 0.72
+
+* --- Sequential pi/2 Reset Pulse (60ns HIGH at start of each 800ns window) ---
+Vrst rst 0 PWL(
++ 0n    1.8  160n 1.8  161n 0.0
++ 899n  0.0  900n 1.8  960n 1.8  961n 0.0
++ 1699n 0.0 1700n 1.8 1760n 1.8 1761n 0.0
++ 2499n 0.0 2500n 1.8 2560n 1.8 2561n 0.0
++ 3300n 0.0)
+Brstb rstb 0 V = 1.8 - v(rst)
+
+* --- Sequential SHIL Annealing Envelope (identical per 800ns window) ---
+Venv shil_env 0 PWL(
++ 0n    0.0
++ 360n  0.0  560n 1.0  880n 1.0  895n 0.0
++ 1160n 0.0 1360n 1.0 1680n 1.0 1695n 0.0
++ 1960n 0.0 2160n 1.0 2480n 1.0 2495n 0.0
++ 2760n 0.0 2960n 1.0 3280n 1.0 3300n 0.0)
+
+* --- Sequential Digital Input Selects (switch at window start while RST=HIGH) ---
+* Forward order:  k=0:(0,0), k=1:(0,1), k=2:(1,0), k=3:(1,1)
+* Reverse order:  k=0:(1,1), k=1:(1,0), k=2:(0,1), k=3:(0,0)
+Vina_fwd ina_fwd 0 PWL(0n 0  1698n 0  1700n 1  3300n 1)
+Vinb_fwd inb_fwd 0 PWL(0n 0   898n 0   900n 1  1698n 1  1700n 0  2498n 0  2500n 1  3300n 1)
+Bina sel_a 0 V = (reverse_order > 0.5) ? (1.0 - v(ina_fwd)) : v(ina_fwd)
+Binb sel_b 0 V = (reverse_order > 0.5) ? (1.0 - v(inb_fwd)) : v(inb_fwd)
+
+* --- SINGLE PHYSICAL DIE (1 REF + 2 Iso Buffers + 6 Array Oscillators) ---
+Xref rip rin rqp rqn vbias vss vss vdd vss vss vdd vss diff_ring_osc4 freq_scale=1.00
+Cref_mp rip vss 16f
+Cref_mn rin vss 16f
+.ic v(rip)=1.5 v(rin)=0.5 v(rqp)=1.0 v(rqn)=1.0
+
+Xbuf_i rip rin o0_ip o0_in vbias vdd vss diff_iso_buf
+Xbuf_q rqp rqn o0_qp o0_qn vbias vdd vss diff_iso_buf
+
+* 0-DAC Digital Input Polarity Mux (sel_a/sel_b in {0, 1})
+Ba_p o1_ip vss V = (v(sel_a) > 0.5) ? v(o0_in) : v(o0_ip)
+Ba_n o1_in vss V = (v(sel_a) > 0.5) ? v(o0_ip) : v(o0_in)
+Bb_p o2_ip vss V = (v(sel_b) > 0.5) ? v(o0_in) : v(o0_ip)
+Bb_n o2_in vss V = (v(sel_b) > 0.5) ? v(o0_ip) : v(o0_in)
+
+* Zero-DC-offset AC-coupled 2f0 SHIL drive on vbias_arr with optional shil_offset
+* (in Volts, subtracted from vbias_arr and ramped with shil_env when use_shil=1; REF untouched)
+Bvb_arr vbias_arr vss V = v(vbias) - ((use_shil > 0.5) ? (shil_offset + shil_amp * (((v(o0_ip)-v(o0_in))*(v(o0_ip)-v(o0_in))) - ((v(o0_qp)-v(o0_qn))*(v(o0_qp)-v(o0_qn))))) : 0.0) * v(shil_env)
+Vsh0 vshil vss 0
+
+* 5 Hidden Oscillators (o3..o7) + 1 Output Oscillator (o8) — ALL freq_scale=1.00!
+Xo3 o3_ip o3_in o3_qp o3_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.00
+Xo4 o4_ip o4_in o4_qp o4_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.00
+Xo5 o5_ip o5_in o5_qp o5_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.00
+Xo6 o6_ip o6_in o6_qp o6_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.00
+Xo7 o7_ip o7_in o7_qp o7_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.00
+Xo8 out_p out_n o8_qp o8_qn vbias_arr vshil rst rstb o0_qp o0_qn vdd vss diff_ring_osc4 freq_scale=1.00
+
+* --- BALANCED 4-MINTERM 2-BIT DNA COUPLINGS (identical to tb_xor_9osc.spice) ---
+* REF (o0) -> Hidden (o3..o7)
+Xc_0_3 o0_ip o0_in o3_ip o3_in vk_bias vdd vss coupler_minus_1way
+Xc_0_4 o0_ip o0_in o4_ip o4_in vk_bias vdd vss coupler_minus_1way
+Xc_0_5 o0_ip o0_in o5_ip o5_in vk_bias vdd vss coupler_minus_1way
+Xc_0_6 o0_ip o0_in o6_ip o6_in vk_bias vdd vss coupler_minus_1way
+Xc_0_7 o0_ip o0_in o7_ip o7_in vk_bias vdd vss coupler_plus_1way
+
+* IN A (o1) -> Hidden (o3..o7)
+Xc_1_3 o1_ip o1_in o3_ip o3_in vk_bias vdd vss coupler_minus_1way
+Xc_1_4 o1_ip o1_in o4_ip o4_in vk_bias vdd vss coupler_minus_1way
+Xc_1_5 o1_ip o1_in o5_ip o5_in vk_bias vdd vss coupler_plus_1way
+Xc_1_6 o1_ip o1_in o6_ip o6_in vk_bias vdd vss coupler_plus_1way
+Xc_1_7 o1_ip o1_in o7_ip o7_in vk_bias vdd vss coupler_minus_1way
+
+* IN B (o2) -> Hidden (o3..o7)
+Xc_2_3 o2_ip o2_in o3_ip o3_in vk_bias vdd vss coupler_plus_1way
+Xc_2_4 o2_ip o2_in o4_ip o4_in vk_bias vdd vss coupler_minus_1way
+Xc_2_5 o2_ip o2_in o5_ip o5_in vk_bias vdd vss coupler_plus_1way
+Xc_2_6 o2_ip o2_in o6_ip o6_in vk_bias vdd vss coupler_minus_1way
+Xc_2_7 o2_ip o2_in o7_ip o7_in vk_bias vdd vss coupler_plus_1way
+
+* Hidden (o3..o7) <-> Output (o8)
+Xc_3_8 o3_ip o3_in out_p out_n vk_bias vdd vss coupler_minus
+Xc_4_8 o4_ip o4_in out_p out_n vk_bias vdd vss coupler_plus
+Xc_5_8 o5_ip o5_in out_p out_n vk_bias vdd vss coupler_plus
+Xc_6_8 o6_ip o6_in out_p out_n vk_bias vdd vss coupler_minus
+Xc_7_8 o7_ip o7_in out_p out_n vk_bias vdd vss coupler_off
+Xc_0_8 o0_ip o0_in out_p out_n vk_bias vdd vss coupler_off
+
+.tran 0.5n 3300n uic
+
+.control
+  run
+  let dref = v(o0_ip) - v(o0_in)
+  let dout = v(out_p) - v(out_n)
+  let pref = dref * dref
+  let pout = dout * dout
+  let cprod = dref * dout
+
+  * Window 0: [560n .. 880n] -> (0,0) fwd [exp +1] or (1,1) rev [exp +1]
+  meas tran tr0a when dref=0 td=560n rise=1
+  meas tran tr0b when dref=0 td=560n rise=2
+  meas tran to0a when dout=0 td=560n rise=1
+  meas tran to0b when dout=0 td=560n rise=2
+  let f_ref_0 = 1e-6 / (tr0b - tr0a)
+  let f_out_0 = 1e-6 / (to0b - to0a)
+  meas tran mr0 avg pref  from=560n to=880n
+  meas tran m0  avg pout  from=560n to=880n
+  meas tran n0  avg cprod from=560n to=880n
+  meas tran i0  avg i(Vdd) from=560n to=880n
+  let corr_0 = n0 / sqrt(mr0 * m0)
+  let p0_uw  = -i0 * 1.8 * 1e6
+
+  * Window 1: [1360n .. 1680n] -> (0,1) fwd [exp -1] or (1,0) rev [exp -1]
+  meas tran tr1a when dref=0 td=1360n rise=1
+  meas tran tr1b when dref=0 td=1360n rise=2
+  meas tran to1a when dout=0 td=1360n rise=1
+  meas tran to1b when dout=0 td=1360n rise=2
+  let f_ref_1 = 1e-6 / (tr1b - tr1a)
+  let f_out_1 = 1e-6 / (to1b - to1a)
+  meas tran mr1 avg pref  from=1360n to=1680n
+  meas tran m1  avg pout  from=1360n to=1680n
+  meas tran n1  avg cprod from=1360n to=1680n
+  meas tran i1  avg i(Vdd) from=1360n to=1680n
+  let corr_1 = n1 / sqrt(mr1 * m1)
+  let p1_uw  = -i1 * 1.8 * 1e6
+
+  * Window 2: [2160n .. 2480n] -> (1,0) fwd [exp -1] or (0,1) rev [exp -1]
+  meas tran tr2a when dref=0 td=2160n rise=1
+  meas tran tr2b when dref=0 td=2160n rise=2
+  meas tran to2a when dout=0 td=2160n rise=1
+  meas tran to2b when dout=0 td=2160n rise=2
+  let f_ref_2 = 1e-6 / (tr2b - tr2a)
+  let f_out_2 = 1e-6 / (to2b - to2a)
+  meas tran mr2 avg pref  from=2160n to=2480n
+  meas tran m2  avg pout  from=2160n to=2480n
+  meas tran n2  avg cprod from=2160n to=2480n
+  meas tran i2  avg i(Vdd) from=2160n to=2480n
+  let corr_2 = n2 / sqrt(mr2 * m2)
+  let p2_uw  = -i2 * 1.8 * 1e6
+
+  * Window 3: [2960n .. 3280n] -> (1,1) fwd [exp +1] or (0,0) rev [exp +1]
+  meas tran tr3a when dref=0 td=2960n rise=1
+  meas tran tr3b when dref=0 td=2960n rise=2
+  meas tran to3a when dout=0 td=2960n rise=1
+  meas tran to3b when dout=0 td=2960n rise=2
+  let f_ref_3 = 1e-6 / (tr3b - tr3a)
+  let f_out_3 = 1e-6 / (to3b - to3a)
+  meas tran mr3 avg pref  from=2960n to=3280n
+  meas tran m3  avg pout  from=2960n to=3280n
+  meas tran n3  avg cprod from=2960n to=3280n
+  meas tran i3  avg i(Vdd) from=2960n to=3280n
+  let corr_3 = n3 / sqrt(mr3 * m3)
+  let p3_uw  = -i3 * 1.8 * 1e6
+
+  * Expected signs for BOTH forward (00,01,10,11) and reverse (11,10,01,00) are (+, -, -, +)!
+  let sw_0 = (m0 >= 0.10)
+  let sw_1 = (m1 >= 0.10)
+  let sw_2 = (m2 >= 0.10)
+  let sw_3 = (m3 >= 0.10)
+  let swing_pass = sw_0 + sw_1 + sw_2 + sw_3
+
+  let sg_0 = (corr_0 > 0)
+  let sg_1 = (corr_1 < 0)
+  let sg_2 = (corr_2 < 0)
+  let sg_3 = (corr_3 > 0)
+  let sign_pass = sg_0 + sg_1 + sg_2 + sg_3
+
+  let cp_0 = (m0 >= 0.10) & (corr_0 >= 0.85)
+  let cp_1 = (m1 >= 0.10) & (corr_1 <= -0.85)
+  let cp_2 = (m2 >= 0.10) & (corr_2 <= -0.85)
+  let cp_3 = (m3 >= 0.10) & (corr_3 >= 0.85)
+  let corr_pass = cp_0 + cp_1 + cp_2 + cp_3
+
+  echo "========================================================================"
+  echo "SINGLE-DIE SEQUENTIAL 4-INPUT XOR VERIFICATION"
+  print f_ref_0 f_out_0 f_ref_1 f_out_1 f_ref_2 f_out_2 f_ref_3 f_out_3
+  print m0 m1 m2 m3
+  print corr_0 corr_1 corr_2 corr_3
+  print p0_uw p1_uw p2_uw p3_uw
+  print swing_pass sign_pass corr_pass
+  echo "========================================================================"
+
+  if corr_pass < 4
+    echo "OVERALL RESULT: FAILED"
+    quit 1
+  else
+    echo "OVERALL RESULT: 4/4 PASS (SAME-DIE SEQUENTIAL XOR VERIFIED!)"
+    quit 0
+  end
+.endc
+.end

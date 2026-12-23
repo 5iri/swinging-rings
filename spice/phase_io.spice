@@ -1,0 +1,52 @@
+* SKY130A 1.8 V readout and configuration. MOS dimensions use .option scale=1u.
+.subckt phase_inv a y vdd vss
+Xn y a vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.15
+Xp y a vdd vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+.ends
+
+.subckt phase_tg a y en enb vdd vss
+Xn a en y vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.15
+Xp a enb y vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+.ends
+
+* Full-swing selection for digital configuration and either differential input rail.
+.subckt phase_mux a b sel y vdd vss
+Xinv sel selb vdd vss phase_inv
+Xa a y selb sel vdd vss phase_tg
+Xb b y sel selb vdd vss phase_tg
+.ends
+
+* PMOS source followers isolate the ring taps from differential-pair drain swings.
+* A differential pair and PMOS mirror feed two regenerating CMOS inverters.
+* Long-channel tail device limits the continuous receiver bias current.
+.subckt phase_sense p n y vdd vss
+Xfp pp p vss vdd sky130_fd_pr__pfet_01v8 w=0.42 l=0.15
+Xfn nn n vss vdd sky130_fd_pr__pfet_01v8 w=0.42 l=0.15
+Xlp pp vss vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=8
+Xln nn vss vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=8
+Xpos mir pp tail vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.15
+Xneg raw nn tail vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.15
+Xt tail vdd vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=8
+Xm1 mir mir vdd vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.3
+Xm2 raw mir vdd vdd sky130_fd_pr__pfet_01v8 w=0.84 l=0.3
+Xi raw yb vdd vss phase_inv
+Xo yb y vdd vss phase_inv
+.ends
+
+* Static positive-edge master/slave DFF. Input of master is transparent on CLK low.
+.subckt phase_dff d clk q vdd vss
+Xclk clk cb vdd vss phase_inv
+Xmin d m cb clk vdd vss phase_tg
+Xmi m mb vdd vss phase_inv
+Xmo mb mt vdd vss phase_inv
+Xmfb mt m clk cb vdd vss phase_tg
+Xsin mt s clk cb vdd vss phase_tg
+Xsi s sb vdd vss phase_inv
+Xso sb q vdd vss phase_inv
+Xsfb q s cb clk vdd vss phase_tg
+.ends
+
+.subckt phase_readout p n clk q vdd vss
+Xs p n d vdd vss phase_sense
+Xd d clk q vdd vss phase_dff
+.ends

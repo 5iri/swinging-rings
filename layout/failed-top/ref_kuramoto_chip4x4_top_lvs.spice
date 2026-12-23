@@ -1,0 +1,1056 @@
+* Reference schematic netlist for Netgen LVS (mim_delay_cell with real MIM cap)
+.subckt mim_delay_cell inp inn outp outn vbias shil_in vdd vss
+Xn1 outn inp tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xn2 outp inn tail vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.5
+Xpd1 outn outn vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpd2 outp outp vdd vdd sky130_fd_pr__pfet_01v8 w=1.6 l=0.5
+Xpx1 outn outp vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xpx2 outp outn vdd vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xtail tail vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xshilcap shil_in tail sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+Xdp_l outn vdd outn vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdp_r outp vdd outp vdd sky130_fd_pr__pfet_01v8 w=0.8 l=0.5
+Xdn_l tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdn_r tail vss tail vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+Xdt_l vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+Xdt_r vss vss vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=0.8
+.ends mim_delay_cell
+
+.subckt mim_ring_osc4 ip in qp qn vbias shil_in ref_qp ref_qn rst rstb vdd vss
+Xst1 ip   in   s1p  s1n  vbias shil_in vdd vss mim_delay_cell
+Xst2 s1p  s1n  qp   qn   vbias shil_in vdd vss mim_delay_cell
+Xst3 qp   qn   s3p  s3n  vbias shil_in vdd vss mim_delay_cell
+Xst4 s3p  s3n  in   ip   vbias shil_in vdd vss mim_delay_cell
+Xrst ip in ref_qp ref_qn rst rstb vdd vss rst_pi2_cell
+.ends mim_ring_osc4
+
+.subckt rst_pi2_cell ip in ref_qp ref_qn rst rstb vdd vss
+Xrst_np ip rst  ref_qp vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pp ip rstb ref_qp vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+Xrst_nn in rst  ref_qn vss sky130_fd_pr__nfet_01v8 w=2.0 l=0.25
+Xrst_pn in rstb ref_qn vdd sky130_fd_pr__pfet_01v8 w=4.0 l=0.25
+.ends rst_pi2_cell
+
+* Reference schematic for Netgen LVS of tile_edge_cell_v2 + dummy_load_cell_v2
+* HIERARCHICAL (mirrors Wave-2 coupler-subcircuit structure that guides
+* netgen's symmetry resolution; layout stays flat, netgen flattens ref).
+* tile_edge_cell_v2: programmable reciprocal signed coupler, genuine analog
+* vk tail bias (0.72V) + stacked series en_pos/en_neg switches.
+
+.subckt tile_row_v2 g0 d0 g3 d3 vk en vss
+* one bidirectional bank: diff pair + tail (tg-biased) + stacked switch (en)
+* + analog mux: pass FET (en-gated, vk->tg) + bleed FET (vk-gated, tg->vss)
+* (netgen permutes S/D; pin order here is nominal)
+XF0 d0 g0 tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+XF3 d3 g3 tab vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.5
+XT tab tg mid vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+XS mid en vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+XP vk en tg vss sky130_fd_pr__nfet_01v8 w=0.42 l=1.0
+XB tg vk vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=1.0
+.ends tile_row_v2
+
+.subckt tile_edge_cell_v2 ap an bp bn en_pos en_neg vk vss
+* Row 0: PlusAB (crossed ap->bn, an->bp), switch <- en_pos
+Xr0 ap bn an bp vk en_pos vss tile_row_v2
+* Row 1: PlusBA (crossed bp->an, bn->ap), switch <- en_pos
+Xr1 bn ap bp an vk en_pos vss tile_row_v2
+* Row 2: MinusAB (straight an->bn, ap->bp), switch <- en_neg
+Xr2 an bn ap bp vk en_neg vss tile_row_v2
+* Row 3: MinusBA (straight bn->an, bp->ap), switch <- en_neg
+Xr3 bn an bp ap vk en_neg vss tile_row_v2
+.ends tile_edge_cell_v2
+
+.subckt dummy_row_v2 gp dp gn dn vss
+* one diode pair + tail/switch stack (gates -> vss = AC ground)
+XF0 dp gp tab vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.5
+XF3 dn gn tab vss sky130_fd_pr__nfet_01v8 w=0.42 l=0.5
+XT tab vss mid vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+XS mid vss vss vss sky130_fd_pr__nfet_01v8 w=1.2 l=0.8
+.ends dummy_row_v2
+
+.subckt dummy_load_cell_v2 p n vss
+* Rows 0,1: diodes p on F0, n on F3; rows 2,3: swapped
+Xd0 p p n n vss dummy_row_v2
+Xd1 p p n n vss dummy_row_v2
+Xd2 n n p p vss dummy_row_v2
+Xd3 n n p p vss dummy_row_v2
+.ends dummy_load_cell_v2
+
+* Golden LVS reference schematics for Wave-5 glue cells (sky130A)
+
+.subckt clk_inv_cell in out vdd vss
+Xn out in vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp out in vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends clk_inv_cell
+
+.subckt shil_and3_cell a b c out vdd vss
+Xn0 nb a n1 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn1 n1 b n2 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn2 n2 c vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp0 nb a vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp1 nb b vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp2 nb c vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn3 out nb vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp3 out nb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends shil_and3_cell
+
+.subckt miso_mux_cell sel a b out vdd vss
+Xn_inv selb sel vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_inv selb sel vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_a0 na selb na_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_a1 na_m a vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_a0 na selb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_a1 na a vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_b0 nb sel nb_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_b1 nb_m b vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_b0 nb sel vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_b1 nb b vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_o0 out na no_m vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xn_o1 no_m nb vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_o0 out na vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xp_o1 out nb vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends miso_mux_cell
+
+* Reference schematic netlist for ps_quad_buf LVS
+
+.subckt ps_quad_buf in out vdd vss
+Xip mid in vdd vdd sky130_fd_pr__pfet_01v8 w=6 l=0.15
+Xin mid in vss vss sky130_fd_pr__nfet_01v8 w=3 l=0.15
+Xop out mid vdd vdd sky130_fd_pr__pfet_01v8 w=48 l=0.15
+Xon out mid vss vss sky130_fd_pr__nfet_01v8 w=24 l=0.15
+.ends ps_quad_buf
+* Golden hierarchical LVS reference for quad_tile_2x2
+.subckt quad_tile_2x2 vdd vss vbias vk shil_clk shil_en q_en rst rstb ref_qp ref_qn enp0 enn0 enp1 enn1 enp2 enn2 enp3 enn3 enp4 enn4 enp5 enn5 ip0 in0 ip1 in1 ip2 in2 ip3 in3 qp0 qn0 qp1 qn1 qp2 qn2 qp3 qn3
+X00 ip0 in0 qp0 qn0 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+X10 ip1 in1 qp1 qn1 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+X01 ip2 in2 qp2 qn2 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+X11 ip3 in3 qp3 qn3 vbias shil_quad ref_qp ref_qn rst rstb vdd vss mim_ring_osc4
+XE0 ip0 in0 ip1 in1 enp0 enn0 vk vss tile_edge_cell_v2
+XE1 ip1 in1 ip3 in3 enp1 enn1 vk vss tile_edge_cell_v2
+XE2 ip3 in3 ip2 in2 enp2 enn2 vk vss tile_edge_cell_v2
+XE3 ip2 in2 ip0 in0 enp3 enn3 vk vss tile_edge_cell_v2
+XE4 ip0 in0 ip3 in3 enp4 enn4 vk vss tile_edge_cell_v2
+XE5 ip1 in1 ip2 in2 enp5 enn5 vk vss tile_edge_cell_v2
+Xsg shil_clk shil_en q_en shil_gated vdd vss shil_and3_cell
+Xdrv shil_gated shil_quad vdd vss ps_quad_buf
+.ends quad_tile_2x2
+
+* Reference schematic netlist for ps_det2f LVS (W5D FIX: SS 85C starvation)
+* FixD (DRC-clean, no mirror growth): stronger bias (resn 0.6/8) + tail 4/0.8,
+* weaker PMOS load (cm/co 1/0.5), balanced output (bp 8/0.15, bn 8/0.15).
+.subckt ps_det2f ip in qp qn en vb wave vdd vss
+Xresn pb vdd vss vss sky130_fd_pr__nfet_01v8 w=0.6 l=8
+Xmaster pb pb vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=1
+Xmirror vb pb vdd vdd sky130_fd_pr__pfet_01v8 w=3 l=1
+Xbias vb vb vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xip vdd ip di vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xin vdd in di vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xqp vdd qp dq vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xqn vdd qn dq vss sky130_fd_pr__nfet_01v8_lvt w=2 l=0.5
+Xdis di vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+Xdqs dq vb vss vss sky130_fd_pr__nfet_01v8 w=0.8 l=0.8
+Xci mir di st vss sky130_fd_pr__nfet_01v8 w=3 l=0.5
+Xcq out dq st vss sky130_fd_pr__nfet_01v8 w=3 l=0.5
+Xct st vb vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.8
+Xcm mir mir vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xco out mir vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xnp1 mid out vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xnp2 mid en vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xnn1 mid out stack vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+Xnn2 stack en vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+Xbp wave mid vdd vdd sky130_fd_pr__pfet_01v8 w=8 l=0.15
+Xbn wave mid vss vss sky130_fd_pr__nfet_01v8 w=8 l=0.15
+.ends ps_det2f
+
+* Reference schematic for physical 4-bit switched-MIM ref_trim_bank LVS.
+* 4 binary-weighted differential MIM pairs (rip/rin sides), NMOS-switched to vss.
+* Unit C0 = 2.0x2.0 (~8 fF at ~2 fF/um2); weights 1x/2x/4x/8x per side.
+* Range per side: 0..120 fF (covers 0..60-90 fF with mid-code ~56-64 fF).
+* Switch: low-Ron NMOS W=4.0 L=0.15, gate = tk, drain = mid, source = vss.
+* Pin order MUST match GDS ports: rip rin t0 t1 t2 t3 vss
+.subckt ref_trim_bank rip rin t0 t1 t2 t3 vss
+* --- rip-side MIM caps (top terminal = rip rail on met4, bottom = mid) ---
+Xrp0 rip mid_r0 sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+Xrp1 rip mid_r1 sky130_fd_pr__cap_mim_m3_1 w=2 l=4
+Xrp2 rip mid_r2 sky130_fd_pr__cap_mim_m3_1 w=4 l=4
+Xrp3 rip mid_r3 sky130_fd_pr__cap_mim_m3_1 w=4 l=8
+* --- rin-side MIM caps ---
+Xrn0 rin mid_n0 sky130_fd_pr__cap_mim_m3_1 w=2 l=2
+Xrn1 rin mid_n1 sky130_fd_pr__cap_mim_m3_1 w=2 l=4
+Xrn2 rin mid_n2 sky130_fd_pr__cap_mim_m3_1 w=4 l=4
+Xrn3 rin mid_n3 sky130_fd_pr__cap_mim_m3_1 w=4 l=8
+* --- NMOS switches (drain = mid, gate = tk, source = vss, bulk = vss) ---
+Xsw_r0 mid_r0 t0 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_r1 mid_r1 t1 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_r2 mid_r2 t2 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_r3 mid_r3 t3 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n0 mid_n0 t0 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n1 mid_n1 t1 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n2 mid_n2 t2 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+Xsw_n3 mid_n3 t3 vss vss sky130_fd_pr__nfet_01v8 w=4.0 l=0.15
+.ends ref_trim_bank
+
+* Reference schematic netlist for phase_sense_dff_v2 LVS (W4 A3).
+* True rising-edge master-slave DFF: 7-FET diff sense + master CINV
+* (transparent clk=0) + master latch + slave CINV (transparent clk=1)
+* + slave latch + q/qn buffers = 27 FETs.
+* Positional pin order: ip in clk vbias q qn vdd vss (matches GDS ports).
+.subckt phase_sense_dff_v2 ip in clk vbias q qn vdd vss
+* --- 7-FET differential sense front-end ---
+Xdi1 di ip tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdi2 dq in tail_s vss sky130_fd_pr__nfet_01v8 w=2 l=0.5
+Xdt tail_s vbias vss vss sky130_fd_pr__nfet_01v8 w=2.4 l=0.8
+Xcm1 di di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xcm2 dq di vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.5
+Xse1 sout dq vdd vdd sky130_fd_pr__pfet_01v8 w=2 l=0.15
+Xse2 sout dq vss vss sky130_fd_pr__nfet_01v8 w=1 l=0.15
+* --- clock inverter ---
+Xckp clkn clk vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.15
+Xckn clkn clk vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.15
+* --- master CINV (transparent when clk=0) : sout -> mm ---
+Xmpt mm_a clk vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xmpm mm sout mm_a vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xmnm mm sout mm_b vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xmnb mm_b clkn vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+* --- master latch: mm -> mmb forward, mmb -> mm weak feedback ---
+Xmfp mmb mm vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xmfn mmb mm vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xmwp mm mmb vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xmwn mm mmb vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+* --- slave CINV (transparent when clk=1) : mmb -> ss ---
+Xspt ss_a clkn vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xspm ss mmb ss_a vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xsnm ss mmb ss_b vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xsnb ss_b clk vss vss sky130_fd_pr__nfet_01v8 w=4 l=0.15
+* --- slave latch: ss -> q forward, q -> ss weak feedback ---
+Xsfp q ss vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xsfn q ss vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+Xswp ss q vdd vdd sky130_fd_pr__pfet_01v8 w=1 l=0.5
+Xswn ss q vss vss sky130_fd_pr__nfet_01v8 w=0.5 l=0.5
+* --- qn output inverter ---
+Xqnp qn q vdd vdd sky130_fd_pr__pfet_01v8 w=4 l=0.15
+Xqnn qn q vss vss sky130_fd_pr__nfet_01v8 w=2 l=0.15
+.ends phase_sense_dff_v2
+
+* Flat reference for readout_sr_16b_v2 (16x ro_bit_cell, 496 FETs).
+* Chain: s_in->bit0.s_in; bit[i].q_out->bit[i+1].s_in; bit15.q_out->sout.
+* Common: sclk sclkb par_load rst_n vdd vss; per-bit d_par=d{i}.
+.subckt readout_sr_16b_v2 d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 s_in sout sclk sclkb par_load rst_n vdd vss
+* --- bit 0 (d_par=d0 s_in=s_in q_out=q0) ---
+Xn_mpl_0 plb_0 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_0 plb_0 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_0 mx_0 par_load d0 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_0 mx_0 plb_0 d0 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_0 mx_0 plb_0 s_in vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_0 mx_0 par_load s_in vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_0 rst_0 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_0 rst_0 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_0 cslb_0 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_0 cslb_0 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_0 mx_0 sclkb m_0 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_0 mx_0 sclk m_0 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_0 mb_0 m_0 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_0 mb_0 m_0 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_0 m_0 mb_0 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_0 m_0 mb_0 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_0 m_0 rst_0 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_0 mb_0 sclk s_0 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_0 mb_0 sclkb s_0 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_0 q0 s_0 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_0 q0 s_0 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_0 s_0 q0 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_0 s_0 q0 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_0 s_0 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_0 q0 vss l_0 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_0 q0 cslb_0 l_0 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_0 cfg_nc_0 l_0 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_0 cfg_nc_0 l_0 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_0 l_0 cfg_nc_0 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_0 l_0 cfg_nc_0 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_0 l_0 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 1 (d_par=d1 s_in=q0 q_out=q1) ---
+Xn_mpl_1 plb_1 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_1 plb_1 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_1 mx_1 par_load d1 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_1 mx_1 plb_1 d1 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_1 mx_1 plb_1 q0 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_1 mx_1 par_load q0 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_1 rst_1 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_1 rst_1 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_1 cslb_1 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_1 cslb_1 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_1 mx_1 sclkb m_1 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_1 mx_1 sclk m_1 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_1 mb_1 m_1 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_1 mb_1 m_1 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_1 m_1 mb_1 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_1 m_1 mb_1 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_1 m_1 rst_1 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_1 mb_1 sclk s_1 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_1 mb_1 sclkb s_1 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_1 q1 s_1 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_1 q1 s_1 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_1 s_1 q1 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_1 s_1 q1 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_1 s_1 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_1 q1 vss l_1 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_1 q1 cslb_1 l_1 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_1 cfg_nc_1 l_1 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_1 cfg_nc_1 l_1 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_1 l_1 cfg_nc_1 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_1 l_1 cfg_nc_1 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_1 l_1 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 2 (d_par=d2 s_in=q1 q_out=q2) ---
+Xn_mpl_2 plb_2 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_2 plb_2 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_2 mx_2 par_load d2 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_2 mx_2 plb_2 d2 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_2 mx_2 plb_2 q1 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_2 mx_2 par_load q1 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_2 rst_2 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_2 rst_2 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_2 cslb_2 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_2 cslb_2 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_2 mx_2 sclkb m_2 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_2 mx_2 sclk m_2 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_2 mb_2 m_2 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_2 mb_2 m_2 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_2 m_2 mb_2 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_2 m_2 mb_2 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_2 m_2 rst_2 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_2 mb_2 sclk s_2 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_2 mb_2 sclkb s_2 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_2 q2 s_2 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_2 q2 s_2 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_2 s_2 q2 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_2 s_2 q2 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_2 s_2 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_2 q2 vss l_2 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_2 q2 cslb_2 l_2 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_2 cfg_nc_2 l_2 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_2 cfg_nc_2 l_2 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_2 l_2 cfg_nc_2 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_2 l_2 cfg_nc_2 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_2 l_2 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 3 (d_par=d3 s_in=q2 q_out=q3) ---
+Xn_mpl_3 plb_3 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_3 plb_3 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_3 mx_3 par_load d3 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_3 mx_3 plb_3 d3 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_3 mx_3 plb_3 q2 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_3 mx_3 par_load q2 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_3 rst_3 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_3 rst_3 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_3 cslb_3 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_3 cslb_3 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_3 mx_3 sclkb m_3 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_3 mx_3 sclk m_3 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_3 mb_3 m_3 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_3 mb_3 m_3 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_3 m_3 mb_3 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_3 m_3 mb_3 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_3 m_3 rst_3 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_3 mb_3 sclk s_3 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_3 mb_3 sclkb s_3 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_3 q3 s_3 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_3 q3 s_3 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_3 s_3 q3 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_3 s_3 q3 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_3 s_3 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_3 q3 vss l_3 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_3 q3 cslb_3 l_3 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_3 cfg_nc_3 l_3 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_3 cfg_nc_3 l_3 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_3 l_3 cfg_nc_3 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_3 l_3 cfg_nc_3 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_3 l_3 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 4 (d_par=d4 s_in=q3 q_out=q4) ---
+Xn_mpl_4 plb_4 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_4 plb_4 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_4 mx_4 par_load d4 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_4 mx_4 plb_4 d4 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_4 mx_4 plb_4 q3 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_4 mx_4 par_load q3 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_4 rst_4 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_4 rst_4 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_4 cslb_4 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_4 cslb_4 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_4 mx_4 sclkb m_4 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_4 mx_4 sclk m_4 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_4 mb_4 m_4 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_4 mb_4 m_4 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_4 m_4 mb_4 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_4 m_4 mb_4 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_4 m_4 rst_4 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_4 mb_4 sclk s_4 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_4 mb_4 sclkb s_4 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_4 q4 s_4 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_4 q4 s_4 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_4 s_4 q4 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_4 s_4 q4 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_4 s_4 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_4 q4 vss l_4 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_4 q4 cslb_4 l_4 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_4 cfg_nc_4 l_4 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_4 cfg_nc_4 l_4 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_4 l_4 cfg_nc_4 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_4 l_4 cfg_nc_4 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_4 l_4 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 5 (d_par=d5 s_in=q4 q_out=q5) ---
+Xn_mpl_5 plb_5 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_5 plb_5 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_5 mx_5 par_load d5 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_5 mx_5 plb_5 d5 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_5 mx_5 plb_5 q4 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_5 mx_5 par_load q4 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_5 rst_5 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_5 rst_5 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_5 cslb_5 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_5 cslb_5 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_5 mx_5 sclkb m_5 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_5 mx_5 sclk m_5 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_5 mb_5 m_5 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_5 mb_5 m_5 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_5 m_5 mb_5 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_5 m_5 mb_5 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_5 m_5 rst_5 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_5 mb_5 sclk s_5 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_5 mb_5 sclkb s_5 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_5 q5 s_5 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_5 q5 s_5 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_5 s_5 q5 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_5 s_5 q5 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_5 s_5 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_5 q5 vss l_5 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_5 q5 cslb_5 l_5 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_5 cfg_nc_5 l_5 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_5 cfg_nc_5 l_5 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_5 l_5 cfg_nc_5 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_5 l_5 cfg_nc_5 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_5 l_5 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 6 (d_par=d6 s_in=q5 q_out=q6) ---
+Xn_mpl_6 plb_6 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_6 plb_6 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_6 mx_6 par_load d6 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_6 mx_6 plb_6 d6 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_6 mx_6 plb_6 q5 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_6 mx_6 par_load q5 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_6 rst_6 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_6 rst_6 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_6 cslb_6 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_6 cslb_6 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_6 mx_6 sclkb m_6 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_6 mx_6 sclk m_6 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_6 mb_6 m_6 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_6 mb_6 m_6 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_6 m_6 mb_6 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_6 m_6 mb_6 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_6 m_6 rst_6 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_6 mb_6 sclk s_6 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_6 mb_6 sclkb s_6 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_6 q6 s_6 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_6 q6 s_6 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_6 s_6 q6 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_6 s_6 q6 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_6 s_6 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_6 q6 vss l_6 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_6 q6 cslb_6 l_6 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_6 cfg_nc_6 l_6 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_6 cfg_nc_6 l_6 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_6 l_6 cfg_nc_6 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_6 l_6 cfg_nc_6 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_6 l_6 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 7 (d_par=d7 s_in=q6 q_out=q7) ---
+Xn_mpl_7 plb_7 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_7 plb_7 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_7 mx_7 par_load d7 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_7 mx_7 plb_7 d7 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_7 mx_7 plb_7 q6 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_7 mx_7 par_load q6 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_7 rst_7 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_7 rst_7 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_7 cslb_7 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_7 cslb_7 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_7 mx_7 sclkb m_7 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_7 mx_7 sclk m_7 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_7 mb_7 m_7 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_7 mb_7 m_7 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_7 m_7 mb_7 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_7 m_7 mb_7 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_7 m_7 rst_7 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_7 mb_7 sclk s_7 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_7 mb_7 sclkb s_7 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_7 q7 s_7 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_7 q7 s_7 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_7 s_7 q7 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_7 s_7 q7 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_7 s_7 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_7 q7 vss l_7 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_7 q7 cslb_7 l_7 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_7 cfg_nc_7 l_7 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_7 cfg_nc_7 l_7 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_7 l_7 cfg_nc_7 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_7 l_7 cfg_nc_7 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_7 l_7 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 8 (d_par=d8 s_in=q7 q_out=q8) ---
+Xn_mpl_8 plb_8 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_8 plb_8 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_8 mx_8 par_load d8 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_8 mx_8 plb_8 d8 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_8 mx_8 plb_8 q7 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_8 mx_8 par_load q7 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_8 rst_8 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_8 rst_8 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_8 cslb_8 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_8 cslb_8 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_8 mx_8 sclkb m_8 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_8 mx_8 sclk m_8 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_8 mb_8 m_8 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_8 mb_8 m_8 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_8 m_8 mb_8 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_8 m_8 mb_8 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_8 m_8 rst_8 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_8 mb_8 sclk s_8 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_8 mb_8 sclkb s_8 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_8 q8 s_8 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_8 q8 s_8 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_8 s_8 q8 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_8 s_8 q8 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_8 s_8 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_8 q8 vss l_8 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_8 q8 cslb_8 l_8 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_8 cfg_nc_8 l_8 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_8 cfg_nc_8 l_8 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_8 l_8 cfg_nc_8 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_8 l_8 cfg_nc_8 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_8 l_8 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 9 (d_par=d9 s_in=q8 q_out=q9) ---
+Xn_mpl_9 plb_9 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_9 plb_9 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_9 mx_9 par_load d9 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_9 mx_9 plb_9 d9 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_9 mx_9 plb_9 q8 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_9 mx_9 par_load q8 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_9 rst_9 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_9 rst_9 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_9 cslb_9 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_9 cslb_9 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_9 mx_9 sclkb m_9 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_9 mx_9 sclk m_9 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_9 mb_9 m_9 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_9 mb_9 m_9 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_9 m_9 mb_9 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_9 m_9 mb_9 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_9 m_9 rst_9 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_9 mb_9 sclk s_9 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_9 mb_9 sclkb s_9 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_9 q9 s_9 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_9 q9 s_9 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_9 s_9 q9 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_9 s_9 q9 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_9 s_9 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_9 q9 vss l_9 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_9 q9 cslb_9 l_9 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_9 cfg_nc_9 l_9 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_9 cfg_nc_9 l_9 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_9 l_9 cfg_nc_9 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_9 l_9 cfg_nc_9 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_9 l_9 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 10 (d_par=d10 s_in=q9 q_out=q10) ---
+Xn_mpl_10 plb_10 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_10 plb_10 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_10 mx_10 par_load d10 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_10 mx_10 plb_10 d10 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_10 mx_10 plb_10 q9 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_10 mx_10 par_load q9 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_10 rst_10 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_10 rst_10 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_10 cslb_10 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_10 cslb_10 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_10 mx_10 sclkb m_10 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_10 mx_10 sclk m_10 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_10 mb_10 m_10 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_10 mb_10 m_10 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_10 m_10 mb_10 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_10 m_10 mb_10 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_10 m_10 rst_10 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_10 mb_10 sclk s_10 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_10 mb_10 sclkb s_10 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_10 q10 s_10 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_10 q10 s_10 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_10 s_10 q10 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_10 s_10 q10 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_10 s_10 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_10 q10 vss l_10 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_10 q10 cslb_10 l_10 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_10 cfg_nc_10 l_10 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_10 cfg_nc_10 l_10 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_10 l_10 cfg_nc_10 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_10 l_10 cfg_nc_10 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_10 l_10 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 11 (d_par=d11 s_in=q10 q_out=q11) ---
+Xn_mpl_11 plb_11 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_11 plb_11 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_11 mx_11 par_load d11 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_11 mx_11 plb_11 d11 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_11 mx_11 plb_11 q10 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_11 mx_11 par_load q10 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_11 rst_11 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_11 rst_11 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_11 cslb_11 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_11 cslb_11 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_11 mx_11 sclkb m_11 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_11 mx_11 sclk m_11 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_11 mb_11 m_11 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_11 mb_11 m_11 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_11 m_11 mb_11 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_11 m_11 mb_11 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_11 m_11 rst_11 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_11 mb_11 sclk s_11 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_11 mb_11 sclkb s_11 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_11 q11 s_11 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_11 q11 s_11 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_11 s_11 q11 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_11 s_11 q11 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_11 s_11 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_11 q11 vss l_11 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_11 q11 cslb_11 l_11 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_11 cfg_nc_11 l_11 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_11 cfg_nc_11 l_11 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_11 l_11 cfg_nc_11 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_11 l_11 cfg_nc_11 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_11 l_11 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 12 (d_par=d12 s_in=q11 q_out=q12) ---
+Xn_mpl_12 plb_12 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_12 plb_12 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_12 mx_12 par_load d12 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_12 mx_12 plb_12 d12 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_12 mx_12 plb_12 q11 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_12 mx_12 par_load q11 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_12 rst_12 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_12 rst_12 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_12 cslb_12 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_12 cslb_12 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_12 mx_12 sclkb m_12 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_12 mx_12 sclk m_12 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_12 mb_12 m_12 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_12 mb_12 m_12 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_12 m_12 mb_12 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_12 m_12 mb_12 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_12 m_12 rst_12 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_12 mb_12 sclk s_12 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_12 mb_12 sclkb s_12 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_12 q12 s_12 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_12 q12 s_12 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_12 s_12 q12 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_12 s_12 q12 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_12 s_12 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_12 q12 vss l_12 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_12 q12 cslb_12 l_12 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_12 cfg_nc_12 l_12 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_12 cfg_nc_12 l_12 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_12 l_12 cfg_nc_12 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_12 l_12 cfg_nc_12 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_12 l_12 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 13 (d_par=d13 s_in=q12 q_out=q13) ---
+Xn_mpl_13 plb_13 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_13 plb_13 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_13 mx_13 par_load d13 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_13 mx_13 plb_13 d13 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_13 mx_13 plb_13 q12 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_13 mx_13 par_load q12 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_13 rst_13 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_13 rst_13 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_13 cslb_13 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_13 cslb_13 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_13 mx_13 sclkb m_13 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_13 mx_13 sclk m_13 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_13 mb_13 m_13 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_13 mb_13 m_13 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_13 m_13 mb_13 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_13 m_13 mb_13 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_13 m_13 rst_13 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_13 mb_13 sclk s_13 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_13 mb_13 sclkb s_13 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_13 q13 s_13 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_13 q13 s_13 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_13 s_13 q13 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_13 s_13 q13 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_13 s_13 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_13 q13 vss l_13 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_13 q13 cslb_13 l_13 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_13 cfg_nc_13 l_13 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_13 cfg_nc_13 l_13 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_13 l_13 cfg_nc_13 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_13 l_13 cfg_nc_13 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_13 l_13 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 14 (d_par=d14 s_in=q13 q_out=q14) ---
+Xn_mpl_14 plb_14 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_14 plb_14 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_14 mx_14 par_load d14 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_14 mx_14 plb_14 d14 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_14 mx_14 plb_14 q13 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_14 mx_14 par_load q13 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_14 rst_14 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_14 rst_14 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_14 cslb_14 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_14 cslb_14 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_14 mx_14 sclkb m_14 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_14 mx_14 sclk m_14 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_14 mb_14 m_14 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_14 mb_14 m_14 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_14 m_14 mb_14 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_14 m_14 mb_14 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_14 m_14 rst_14 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_14 mb_14 sclk s_14 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_14 mb_14 sclkb s_14 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_14 q14 s_14 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_14 q14 s_14 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_14 s_14 q14 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_14 s_14 q14 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_14 s_14 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_14 q14 vss l_14 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_14 q14 cslb_14 l_14 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_14 cfg_nc_14 l_14 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_14 cfg_nc_14 l_14 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_14 l_14 cfg_nc_14 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_14 l_14 cfg_nc_14 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_14 l_14 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* --- bit 15 (d_par=d15 s_in=q14 q_out=sout) ---
+Xn_mpl_15 plb_15 par_load vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mpl_15 plb_15 par_load vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm1_15 mx_15 par_load d15 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm1_15 mx_15 plb_15 d15 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_mm2_15 mx_15 plb_15 q14 vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_mm2_15 mx_15 par_load q14 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_rst_15 rst_15 rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst_15 rst_15 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_cs_15 cslb_15 vss vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs_15 cslb_15 vss vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tM_15 mx_15 sclkb m_15 vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM_15 mx_15 sclk m_15 vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1_15 mb_15 m_15 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1_15 mb_15 m_15 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2_15 m_15 mb_15 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2_15 m_15 mb_15 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM_15 m_15 rst_15 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xn_tS_15 mb_15 sclk s_15 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS_15 mb_15 sclkb s_15 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3_15 sout s_15 vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3_15 sout s_15 vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4_15 s_15 sout vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4_15 s_15 sout vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS_15 s_15 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_tL_15 sout vss l_15 vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL_15 sout cslb_15 l_15 vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5_15 cfg_nc_15 l_15 vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5_15 cfg_nc_15 l_15 vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6_15 l_15 cfg_nc_15 vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6_15 l_15 cfg_nc_15 vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rL_15 l_15 rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+
+.ends
+
+* Reference schematic netlist for Netgen LVS of spi_bit_cell_v2 (27 FETs, non-inverting cfg)
+* Pin order matches layout ports: d_in sclk sclkb cs_latch rst_n q_shift cfg_out vdd vss
+.subckt spi_bit_cell_v2 d_in sclk sclkb cs_latch rst_n q_shift cfg_out vdd vss
+* rst inverter (rst = ~rst_n)
+Xn_rst rst rst_n vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_rst rst rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* cs inverter (cslb = ~cs_latch)
+Xn_cs cslb cs_latch vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_cs cslb cs_latch vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* master latch (m <-> mb); TG_M: d_in -> m transparent when sclk=0
+Xn_tM d_in sclkb m vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_tM d_in sclk m vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_1 mb m vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_1 mb m vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_2 m mb vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_2 m mb vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rM m rst vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+* slave latch (s <-> q_shift); TG_S: mb -> s transparent when sclk=1
+Xn_tS mb sclk s vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tS mb sclkb s vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_3 q_shift s vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_3 q_shift s vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_4 s q_shift vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_4 s q_shift vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xp_rS s rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+* shadow latch (l <-> cbi); TG_L: q_shift -> l transparent when cs_latch=1
+Xn_tL q_shift cs_latch l vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+Xp_tL q_shift cslb l vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_5 cbi l vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_5 cbi l vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+Xn_6 l cbi vss vss sky130_fd_pr__nfet_01v8 w=0.42 l=2.0
+Xp_6 l cbi vdd vdd sky130_fd_pr__pfet_01v8 w=0.42 l=2.0
+Xn_rL l rst vss vss sky130_fd_pr__nfet_01v8 w=2.0 l=1.0
+* output buffer: cfg_out == l == q_shift after commit (non-inverting)
+Xn_7 cfg_out cbi vss vss sky130_fd_pr__nfet_01v8 w=1.0 l=1.0
+Xp_7 cfg_out cbi vdd vdd sky130_fd_pr__pfet_01v8 w=2.0 l=1.0
+.ends spi_bit_cell_v2
+
+
+.subckt spi_config_112b_v2 sclk mosi miso cs_n rst_n vdd vss cfg_0 cfg_1 cfg_2 cfg_3 cfg_4 cfg_5 cfg_6 cfg_7 cfg_8 cfg_9 cfg_10 cfg_11 cfg_12 cfg_13 cfg_14 cfg_15 cfg_16 cfg_17 cfg_18 cfg_19 cfg_20 cfg_21 cfg_22 cfg_23 cfg_24 cfg_25 cfg_26 cfg_27 cfg_28 cfg_29 cfg_30 cfg_31 cfg_32 cfg_33 cfg_34 cfg_35 cfg_36 cfg_37 cfg_38 cfg_39 cfg_40 cfg_41 cfg_42 cfg_43 cfg_44 cfg_45 cfg_46 cfg_47 cfg_48 cfg_49 cfg_50 cfg_51 cfg_52 cfg_53 cfg_54 cfg_55 cfg_56 cfg_57 cfg_58 cfg_59 cfg_60 cfg_61 cfg_62 cfg_63 cfg_64 cfg_65 cfg_66 cfg_67 cfg_68 cfg_69 cfg_70 cfg_71 cfg_72 cfg_73 cfg_74 cfg_75 cfg_76 cfg_77 cfg_78 cfg_79 cfg_80 cfg_81 cfg_82 cfg_83 cfg_84 cfg_85 cfg_86 cfg_87 cfg_88 cfg_89 cfg_90 cfg_91 cfg_92 cfg_93 cfg_94 cfg_95 cfg_96 cfg_97 cfg_98 cfg_99 cfg_100 cfg_101 cfg_102 cfg_103 cfg_104 cfg_105 cfg_106 cfg_107 cfg_108 cfg_109 cfg_110 cfg_111
+Xn_sclkb_0 sclkb sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sclkb_0 sclkb sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_smid_0 sclk_mid sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_smid_0 sclk_mid sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_sbuf_0 sclk_buf sclk_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sbuf_0 sclk_buf sclk_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cmid_0 cs_mid cs_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cmid_0 cs_mid cs_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cbuf_0 cs_buf cs_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cbuf_0 cs_buf cs_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rmid_0 rst_mid rst_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rmid_0 rst_mid rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rbuf_0 rst_buf rst_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rbuf_0 rst_buf rst_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_sclkb_1 sclkb sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sclkb_1 sclkb sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_smid_1 sclk_mid sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_smid_1 sclk_mid sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_sbuf_1 sclk_buf sclk_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sbuf_1 sclk_buf sclk_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cmid_1 cs_mid cs_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cmid_1 cs_mid cs_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cbuf_1 cs_buf cs_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cbuf_1 cs_buf cs_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rmid_1 rst_mid rst_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rmid_1 rst_mid rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rbuf_1 rst_buf rst_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rbuf_1 rst_buf rst_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_sclkb_2 sclkb sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sclkb_2 sclkb sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_smid_2 sclk_mid sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_smid_2 sclk_mid sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_sbuf_2 sclk_buf sclk_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sbuf_2 sclk_buf sclk_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cmid_2 cs_mid cs_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cmid_2 cs_mid cs_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cbuf_2 cs_buf cs_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cbuf_2 cs_buf cs_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rmid_2 rst_mid rst_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rmid_2 rst_mid rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rbuf_2 rst_buf rst_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rbuf_2 rst_buf rst_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_sclkb_3 sclkb sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sclkb_3 sclkb sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_smid_3 sclk_mid sclk vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_smid_3 sclk_mid sclk vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_sbuf_3 sclk_buf sclk_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_sbuf_3 sclk_buf sclk_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cmid_3 cs_mid cs_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cmid_3 cs_mid cs_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_cbuf_3 cs_buf cs_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_cbuf_3 cs_buf cs_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rmid_3 rst_mid rst_n vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rmid_3 rst_mid rst_n vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xn_rbuf_3 rst_buf rst_mid vss vss sky130_fd_pr__nfet_01v8 w=3.0 l=1.0
+Xp_rbuf_3 rst_buf rst_mid vdd vdd sky130_fd_pr__pfet_01v8 w=3.0 l=1.0
+Xbit_0 mosi sclk_buf sclkb cs_buf rst_buf q_0 cfg_0 vdd vss spi_bit_cell_v2
+Xbit_1 q_0 sclk_buf sclkb cs_buf rst_buf q_1 cfg_1 vdd vss spi_bit_cell_v2
+Xbit_2 q_1 sclk_buf sclkb cs_buf rst_buf q_2 cfg_2 vdd vss spi_bit_cell_v2
+Xbit_3 q_2 sclk_buf sclkb cs_buf rst_buf q_3 cfg_3 vdd vss spi_bit_cell_v2
+Xbit_4 q_3 sclk_buf sclkb cs_buf rst_buf q_4 cfg_4 vdd vss spi_bit_cell_v2
+Xbit_5 q_4 sclk_buf sclkb cs_buf rst_buf q_5 cfg_5 vdd vss spi_bit_cell_v2
+Xbit_6 q_5 sclk_buf sclkb cs_buf rst_buf q_6 cfg_6 vdd vss spi_bit_cell_v2
+Xbit_7 q_6 sclk_buf sclkb cs_buf rst_buf q_7 cfg_7 vdd vss spi_bit_cell_v2
+Xbit_8 q_7 sclk_buf sclkb cs_buf rst_buf q_8 cfg_8 vdd vss spi_bit_cell_v2
+Xbit_9 q_8 sclk_buf sclkb cs_buf rst_buf q_9 cfg_9 vdd vss spi_bit_cell_v2
+Xbit_10 q_9 sclk_buf sclkb cs_buf rst_buf q_10 cfg_10 vdd vss spi_bit_cell_v2
+Xbit_11 q_10 sclk_buf sclkb cs_buf rst_buf q_11 cfg_11 vdd vss spi_bit_cell_v2
+Xbit_12 q_11 sclk_buf sclkb cs_buf rst_buf q_12 cfg_12 vdd vss spi_bit_cell_v2
+Xbit_13 q_12 sclk_buf sclkb cs_buf rst_buf q_13 cfg_13 vdd vss spi_bit_cell_v2
+Xbit_14 q_13 sclk_buf sclkb cs_buf rst_buf q_14 cfg_14 vdd vss spi_bit_cell_v2
+Xbit_15 q_14 sclk_buf sclkb cs_buf rst_buf q_15 cfg_15 vdd vss spi_bit_cell_v2
+Xbit_16 q_15 sclk_buf sclkb cs_buf rst_buf q_16 cfg_16 vdd vss spi_bit_cell_v2
+Xbit_17 q_16 sclk_buf sclkb cs_buf rst_buf q_17 cfg_17 vdd vss spi_bit_cell_v2
+Xbit_18 q_17 sclk_buf sclkb cs_buf rst_buf q_18 cfg_18 vdd vss spi_bit_cell_v2
+Xbit_19 q_18 sclk_buf sclkb cs_buf rst_buf q_19 cfg_19 vdd vss spi_bit_cell_v2
+Xbit_20 q_19 sclk_buf sclkb cs_buf rst_buf q_20 cfg_20 vdd vss spi_bit_cell_v2
+Xbit_21 q_20 sclk_buf sclkb cs_buf rst_buf q_21 cfg_21 vdd vss spi_bit_cell_v2
+Xbit_22 q_21 sclk_buf sclkb cs_buf rst_buf q_22 cfg_22 vdd vss spi_bit_cell_v2
+Xbit_23 q_22 sclk_buf sclkb cs_buf rst_buf q_23 cfg_23 vdd vss spi_bit_cell_v2
+Xbit_24 q_23 sclk_buf sclkb cs_buf rst_buf q_24 cfg_24 vdd vss spi_bit_cell_v2
+Xbit_25 q_24 sclk_buf sclkb cs_buf rst_buf q_25 cfg_25 vdd vss spi_bit_cell_v2
+Xbit_26 q_25 sclk_buf sclkb cs_buf rst_buf q_26 cfg_26 vdd vss spi_bit_cell_v2
+Xbit_27 q_26 sclk_buf sclkb cs_buf rst_buf q_27 cfg_27 vdd vss spi_bit_cell_v2
+Xbit_28 q_27 sclk_buf sclkb cs_buf rst_buf q_28 cfg_28 vdd vss spi_bit_cell_v2
+Xbit_29 q_28 sclk_buf sclkb cs_buf rst_buf q_29 cfg_29 vdd vss spi_bit_cell_v2
+Xbit_30 q_29 sclk_buf sclkb cs_buf rst_buf q_30 cfg_30 vdd vss spi_bit_cell_v2
+Xbit_31 q_30 sclk_buf sclkb cs_buf rst_buf q_31 cfg_31 vdd vss spi_bit_cell_v2
+Xbit_32 q_31 sclk_buf sclkb cs_buf rst_buf q_32 cfg_32 vdd vss spi_bit_cell_v2
+Xbit_33 q_32 sclk_buf sclkb cs_buf rst_buf q_33 cfg_33 vdd vss spi_bit_cell_v2
+Xbit_34 q_33 sclk_buf sclkb cs_buf rst_buf q_34 cfg_34 vdd vss spi_bit_cell_v2
+Xbit_35 q_34 sclk_buf sclkb cs_buf rst_buf q_35 cfg_35 vdd vss spi_bit_cell_v2
+Xbit_36 q_35 sclk_buf sclkb cs_buf rst_buf q_36 cfg_36 vdd vss spi_bit_cell_v2
+Xbit_37 q_36 sclk_buf sclkb cs_buf rst_buf q_37 cfg_37 vdd vss spi_bit_cell_v2
+Xbit_38 q_37 sclk_buf sclkb cs_buf rst_buf q_38 cfg_38 vdd vss spi_bit_cell_v2
+Xbit_39 q_38 sclk_buf sclkb cs_buf rst_buf q_39 cfg_39 vdd vss spi_bit_cell_v2
+Xbit_40 q_39 sclk_buf sclkb cs_buf rst_buf q_40 cfg_40 vdd vss spi_bit_cell_v2
+Xbit_41 q_40 sclk_buf sclkb cs_buf rst_buf q_41 cfg_41 vdd vss spi_bit_cell_v2
+Xbit_42 q_41 sclk_buf sclkb cs_buf rst_buf q_42 cfg_42 vdd vss spi_bit_cell_v2
+Xbit_43 q_42 sclk_buf sclkb cs_buf rst_buf q_43 cfg_43 vdd vss spi_bit_cell_v2
+Xbit_44 q_43 sclk_buf sclkb cs_buf rst_buf q_44 cfg_44 vdd vss spi_bit_cell_v2
+Xbit_45 q_44 sclk_buf sclkb cs_buf rst_buf q_45 cfg_45 vdd vss spi_bit_cell_v2
+Xbit_46 q_45 sclk_buf sclkb cs_buf rst_buf q_46 cfg_46 vdd vss spi_bit_cell_v2
+Xbit_47 q_46 sclk_buf sclkb cs_buf rst_buf q_47 cfg_47 vdd vss spi_bit_cell_v2
+Xbit_48 q_47 sclk_buf sclkb cs_buf rst_buf q_48 cfg_48 vdd vss spi_bit_cell_v2
+Xbit_49 q_48 sclk_buf sclkb cs_buf rst_buf q_49 cfg_49 vdd vss spi_bit_cell_v2
+Xbit_50 q_49 sclk_buf sclkb cs_buf rst_buf q_50 cfg_50 vdd vss spi_bit_cell_v2
+Xbit_51 q_50 sclk_buf sclkb cs_buf rst_buf q_51 cfg_51 vdd vss spi_bit_cell_v2
+Xbit_52 q_51 sclk_buf sclkb cs_buf rst_buf q_52 cfg_52 vdd vss spi_bit_cell_v2
+Xbit_53 q_52 sclk_buf sclkb cs_buf rst_buf q_53 cfg_53 vdd vss spi_bit_cell_v2
+Xbit_54 q_53 sclk_buf sclkb cs_buf rst_buf q_54 cfg_54 vdd vss spi_bit_cell_v2
+Xbit_55 q_54 sclk_buf sclkb cs_buf rst_buf q_55 cfg_55 vdd vss spi_bit_cell_v2
+Xbit_56 q_55 sclk_buf sclkb cs_buf rst_buf q_56 cfg_56 vdd vss spi_bit_cell_v2
+Xbit_57 q_56 sclk_buf sclkb cs_buf rst_buf q_57 cfg_57 vdd vss spi_bit_cell_v2
+Xbit_58 q_57 sclk_buf sclkb cs_buf rst_buf q_58 cfg_58 vdd vss spi_bit_cell_v2
+Xbit_59 q_58 sclk_buf sclkb cs_buf rst_buf q_59 cfg_59 vdd vss spi_bit_cell_v2
+Xbit_60 q_59 sclk_buf sclkb cs_buf rst_buf q_60 cfg_60 vdd vss spi_bit_cell_v2
+Xbit_61 q_60 sclk_buf sclkb cs_buf rst_buf q_61 cfg_61 vdd vss spi_bit_cell_v2
+Xbit_62 q_61 sclk_buf sclkb cs_buf rst_buf q_62 cfg_62 vdd vss spi_bit_cell_v2
+Xbit_63 q_62 sclk_buf sclkb cs_buf rst_buf q_63 cfg_63 vdd vss spi_bit_cell_v2
+Xbit_64 q_63 sclk_buf sclkb cs_buf rst_buf q_64 cfg_64 vdd vss spi_bit_cell_v2
+Xbit_65 q_64 sclk_buf sclkb cs_buf rst_buf q_65 cfg_65 vdd vss spi_bit_cell_v2
+Xbit_66 q_65 sclk_buf sclkb cs_buf rst_buf q_66 cfg_66 vdd vss spi_bit_cell_v2
+Xbit_67 q_66 sclk_buf sclkb cs_buf rst_buf q_67 cfg_67 vdd vss spi_bit_cell_v2
+Xbit_68 q_67 sclk_buf sclkb cs_buf rst_buf q_68 cfg_68 vdd vss spi_bit_cell_v2
+Xbit_69 q_68 sclk_buf sclkb cs_buf rst_buf q_69 cfg_69 vdd vss spi_bit_cell_v2
+Xbit_70 q_69 sclk_buf sclkb cs_buf rst_buf q_70 cfg_70 vdd vss spi_bit_cell_v2
+Xbit_71 q_70 sclk_buf sclkb cs_buf rst_buf q_71 cfg_71 vdd vss spi_bit_cell_v2
+Xbit_72 q_71 sclk_buf sclkb cs_buf rst_buf q_72 cfg_72 vdd vss spi_bit_cell_v2
+Xbit_73 q_72 sclk_buf sclkb cs_buf rst_buf q_73 cfg_73 vdd vss spi_bit_cell_v2
+Xbit_74 q_73 sclk_buf sclkb cs_buf rst_buf q_74 cfg_74 vdd vss spi_bit_cell_v2
+Xbit_75 q_74 sclk_buf sclkb cs_buf rst_buf q_75 cfg_75 vdd vss spi_bit_cell_v2
+Xbit_76 q_75 sclk_buf sclkb cs_buf rst_buf q_76 cfg_76 vdd vss spi_bit_cell_v2
+Xbit_77 q_76 sclk_buf sclkb cs_buf rst_buf q_77 cfg_77 vdd vss spi_bit_cell_v2
+Xbit_78 q_77 sclk_buf sclkb cs_buf rst_buf q_78 cfg_78 vdd vss spi_bit_cell_v2
+Xbit_79 q_78 sclk_buf sclkb cs_buf rst_buf q_79 cfg_79 vdd vss spi_bit_cell_v2
+Xbit_80 q_79 sclk_buf sclkb cs_buf rst_buf q_80 cfg_80 vdd vss spi_bit_cell_v2
+Xbit_81 q_80 sclk_buf sclkb cs_buf rst_buf q_81 cfg_81 vdd vss spi_bit_cell_v2
+Xbit_82 q_81 sclk_buf sclkb cs_buf rst_buf q_82 cfg_82 vdd vss spi_bit_cell_v2
+Xbit_83 q_82 sclk_buf sclkb cs_buf rst_buf q_83 cfg_83 vdd vss spi_bit_cell_v2
+Xbit_84 q_83 sclk_buf sclkb cs_buf rst_buf q_84 cfg_84 vdd vss spi_bit_cell_v2
+Xbit_85 q_84 sclk_buf sclkb cs_buf rst_buf q_85 cfg_85 vdd vss spi_bit_cell_v2
+Xbit_86 q_85 sclk_buf sclkb cs_buf rst_buf q_86 cfg_86 vdd vss spi_bit_cell_v2
+Xbit_87 q_86 sclk_buf sclkb cs_buf rst_buf q_87 cfg_87 vdd vss spi_bit_cell_v2
+Xbit_88 q_87 sclk_buf sclkb cs_buf rst_buf q_88 cfg_88 vdd vss spi_bit_cell_v2
+Xbit_89 q_88 sclk_buf sclkb cs_buf rst_buf q_89 cfg_89 vdd vss spi_bit_cell_v2
+Xbit_90 q_89 sclk_buf sclkb cs_buf rst_buf q_90 cfg_90 vdd vss spi_bit_cell_v2
+Xbit_91 q_90 sclk_buf sclkb cs_buf rst_buf q_91 cfg_91 vdd vss spi_bit_cell_v2
+Xbit_92 q_91 sclk_buf sclkb cs_buf rst_buf q_92 cfg_92 vdd vss spi_bit_cell_v2
+Xbit_93 q_92 sclk_buf sclkb cs_buf rst_buf q_93 cfg_93 vdd vss spi_bit_cell_v2
+Xbit_94 q_93 sclk_buf sclkb cs_buf rst_buf q_94 cfg_94 vdd vss spi_bit_cell_v2
+Xbit_95 q_94 sclk_buf sclkb cs_buf rst_buf q_95 cfg_95 vdd vss spi_bit_cell_v2
+Xbit_96 q_95 sclk_buf sclkb cs_buf rst_buf q_96 cfg_96 vdd vss spi_bit_cell_v2
+Xbit_97 q_96 sclk_buf sclkb cs_buf rst_buf q_97 cfg_97 vdd vss spi_bit_cell_v2
+Xbit_98 q_97 sclk_buf sclkb cs_buf rst_buf q_98 cfg_98 vdd vss spi_bit_cell_v2
+Xbit_99 q_98 sclk_buf sclkb cs_buf rst_buf q_99 cfg_99 vdd vss spi_bit_cell_v2
+Xbit_100 q_99 sclk_buf sclkb cs_buf rst_buf q_100 cfg_100 vdd vss spi_bit_cell_v2
+Xbit_101 q_100 sclk_buf sclkb cs_buf rst_buf q_101 cfg_101 vdd vss spi_bit_cell_v2
+Xbit_102 q_101 sclk_buf sclkb cs_buf rst_buf q_102 cfg_102 vdd vss spi_bit_cell_v2
+Xbit_103 q_102 sclk_buf sclkb cs_buf rst_buf q_103 cfg_103 vdd vss spi_bit_cell_v2
+Xbit_104 q_103 sclk_buf sclkb cs_buf rst_buf q_104 cfg_104 vdd vss spi_bit_cell_v2
+Xbit_105 q_104 sclk_buf sclkb cs_buf rst_buf q_105 cfg_105 vdd vss spi_bit_cell_v2
+Xbit_106 q_105 sclk_buf sclkb cs_buf rst_buf q_106 cfg_106 vdd vss spi_bit_cell_v2
+Xbit_107 q_106 sclk_buf sclkb cs_buf rst_buf q_107 cfg_107 vdd vss spi_bit_cell_v2
+Xbit_108 q_107 sclk_buf sclkb cs_buf rst_buf q_108 cfg_108 vdd vss spi_bit_cell_v2
+Xbit_109 q_108 sclk_buf sclkb cs_buf rst_buf q_109 cfg_109 vdd vss spi_bit_cell_v2
+Xbit_110 q_109 sclk_buf sclkb cs_buf rst_buf q_110 cfg_110 vdd vss spi_bit_cell_v2
+Xbit_111 q_110 sclk_buf sclkb cs_buf rst_buf miso cfg_111 vdd vss spi_bit_cell_v2
+.ends spi_config_112b_v2
+
+* Golden hierarchical LVS reference for kuramoto_chip4x4_top (W6B balanced I/Q trim)
+.subckt kuramoto_chip4x4_top vdda vssa vddd vssd vbias_ext vk rst rstb ref_ip ref_in mon_p mon_n sclk mosi miso cs_n spi_rst_n sample_clk par_load shil_en ref_qp_mon ref_qn_mon shil_mon vdd_sense
+XQ00 vdda vssa vbias vk shil_mon shil_en cfg_88 rst rstb ref_qp_mon ref_qn_mon cfg_0 cfg_1 cfg_2 cfg_3 cfg_4 cfg_5 cfg_6 cfg_7 cfg_8 cfg_9 cfg_10 cfg_11 nip_0_0 nin_0_0 nip_0_1 nin_0_1 nip_1_0 nin_1_0 nip_1_1 nin_1_1 mon_p mon_n qp_1 qn_1 qp_4 qn_4 qp_5 qn_5 quad_tile_2x2
+XQ01 vdda vssa vbias vk shil_mon shil_en cfg_89 rst rstb ref_qp_mon ref_qn_mon cfg_12 cfg_13 cfg_14 cfg_15 cfg_16 cfg_17 cfg_18 cfg_19 cfg_20 cfg_21 cfg_22 cfg_23 nip_0_2 nin_0_2 nip_0_3 nin_0_3 nip_1_2 nin_1_2 nip_1_3 nin_1_3 qp_2 qn_2 qp_3 qn_3 qp_6 qn_6 qp_7 qn_7 quad_tile_2x2
+XQ10 vdda vssa vbias vk shil_mon shil_en cfg_90 rst rstb ref_qp_mon ref_qn_mon cfg_24 cfg_25 cfg_26 cfg_27 cfg_28 cfg_29 cfg_30 cfg_31 cfg_32 cfg_33 cfg_34 cfg_35 nip_2_0 nin_2_0 nip_2_1 nin_2_1 nip_3_0 nin_3_0 nip_3_1 nin_3_1 qp_8 qn_8 qp_9 qn_9 qp_12 qn_12 qp_13 qn_13 quad_tile_2x2
+XQ11 vdda vssa vbias vk shil_mon shil_en cfg_91 rst rstb ref_qp_mon ref_qn_mon cfg_36 cfg_37 cfg_38 cfg_39 cfg_40 cfg_41 cfg_42 cfg_43 cfg_44 cfg_45 cfg_46 cfg_47 nip_2_2 nin_2_2 nip_2_3 nin_2_3 nip_3_2 nin_3_2 nip_3_3 nin_3_3 qp_10 qn_10 qp_11 qn_11 qp_14 qn_14 qp_15 qn_15 quad_tile_2x2
+XIE0 nip_1_0 nin_1_0 nip_2_0 nin_2_0 cfg_48 cfg_49 vk vssa tile_edge_cell_v2
+XIE1 nip_1_1 nin_1_1 nip_2_1 nin_2_1 cfg_50 cfg_51 vk vssa tile_edge_cell_v2
+XIE2 nip_1_0 nin_1_0 nip_2_1 nin_2_1 cfg_52 cfg_53 vk vssa tile_edge_cell_v2
+XIE3 nip_1_1 nin_1_1 nip_2_0 nin_2_0 cfg_54 cfg_55 vk vssa tile_edge_cell_v2
+XIE4 nip_1_2 nin_1_2 nip_2_2 nin_2_2 cfg_56 cfg_57 vk vssa tile_edge_cell_v2
+XIE5 nip_1_3 nin_1_3 nip_2_3 nin_2_3 cfg_58 cfg_59 vk vssa tile_edge_cell_v2
+XIE6 nip_1_2 nin_1_2 nip_2_3 nin_2_3 cfg_60 cfg_61 vk vssa tile_edge_cell_v2
+XIE7 nip_1_3 nin_1_3 nip_2_2 nin_2_2 cfg_62 cfg_63 vk vssa tile_edge_cell_v2
+XIE8 nip_0_1 nin_0_1 nip_0_2 nin_0_2 cfg_64 cfg_65 vk vssa tile_edge_cell_v2
+XIE9 nip_1_1 nin_1_1 nip_1_2 nin_1_2 cfg_66 cfg_67 vk vssa tile_edge_cell_v2
+XIE10 nip_0_1 nin_0_1 nip_1_2 nin_1_2 cfg_68 cfg_69 vk vssa tile_edge_cell_v2
+XIE11 nip_1_1 nin_1_1 nip_0_2 nin_0_2 cfg_70 cfg_71 vk vssa tile_edge_cell_v2
+XIE12 nip_2_1 nin_2_1 nip_2_2 nin_2_2 cfg_72 cfg_73 vk vssa tile_edge_cell_v2
+XIE13 nip_3_1 nin_3_1 nip_3_2 nin_3_2 cfg_74 cfg_75 vk vssa tile_edge_cell_v2
+XIE14 nip_2_1 nin_2_1 nip_3_2 nin_3_2 cfg_76 cfg_77 vk vssa tile_edge_cell_v2
+XIE15 nip_3_1 nin_3_1 nip_2_2 nin_2_2 cfg_78 cfg_79 vk vssa tile_edge_cell_v2
+XIE16 nip_1_1 nin_1_1 nip_2_2 nin_2_2 cfg_80 cfg_81 vk vssa tile_edge_cell_v2
+XIE17 nip_1_2 nin_1_2 nip_2_1 nin_2_1 cfg_82 cfg_83 vk vssa tile_edge_cell_v2
+XDM0 nip_0_0 nin_0_0 vssa dummy_load_cell_v2
+XDM1 nip_0_0 nin_0_0 vssa dummy_load_cell_v2
+XDM2 nip_0_0 nin_0_0 vssa dummy_load_cell_v2
+XDM3 nip_0_0 nin_0_0 vssa dummy_load_cell_v2
+XDM4 nip_0_0 nin_0_0 vssa dummy_load_cell_v2
+XDM5 nip_0_3 nin_0_3 vssa dummy_load_cell_v2
+XDM6 nip_0_3 nin_0_3 vssa dummy_load_cell_v2
+XDM7 nip_0_3 nin_0_3 vssa dummy_load_cell_v2
+XDM8 nip_0_3 nin_0_3 vssa dummy_load_cell_v2
+XDM9 nip_0_3 nin_0_3 vssa dummy_load_cell_v2
+XDM10 nip_3_0 nin_3_0 vssa dummy_load_cell_v2
+XDM11 nip_3_0 nin_3_0 vssa dummy_load_cell_v2
+XDM12 nip_3_0 nin_3_0 vssa dummy_load_cell_v2
+XDM13 nip_3_0 nin_3_0 vssa dummy_load_cell_v2
+XDM14 nip_3_0 nin_3_0 vssa dummy_load_cell_v2
+XDM15 nip_3_3 nin_3_3 vssa dummy_load_cell_v2
+XDM16 nip_3_3 nin_3_3 vssa dummy_load_cell_v2
+XDM17 nip_3_3 nin_3_3 vssa dummy_load_cell_v2
+XDM18 nip_3_3 nin_3_3 vssa dummy_load_cell_v2
+XDM19 nip_3_3 nin_3_3 vssa dummy_load_cell_v2
+XDM20 nip_0_1 nin_0_1 vssa dummy_load_cell_v2
+XDM21 nip_0_1 nin_0_1 vssa dummy_load_cell_v2
+XDM22 nip_0_1 nin_0_1 vssa dummy_load_cell_v2
+XDM23 nip_0_2 nin_0_2 vssa dummy_load_cell_v2
+XDM24 nip_0_2 nin_0_2 vssa dummy_load_cell_v2
+XDM25 nip_0_2 nin_0_2 vssa dummy_load_cell_v2
+XDM26 nip_1_0 nin_1_0 vssa dummy_load_cell_v2
+XDM27 nip_1_0 nin_1_0 vssa dummy_load_cell_v2
+XDM28 nip_1_0 nin_1_0 vssa dummy_load_cell_v2
+XDM29 nip_2_0 nin_2_0 vssa dummy_load_cell_v2
+XDM30 nip_2_0 nin_2_0 vssa dummy_load_cell_v2
+XDM31 nip_2_0 nin_2_0 vssa dummy_load_cell_v2
+XDM32 nip_1_3 nin_1_3 vssa dummy_load_cell_v2
+XDM33 nip_1_3 nin_1_3 vssa dummy_load_cell_v2
+XDM34 nip_1_3 nin_1_3 vssa dummy_load_cell_v2
+XDM35 nip_2_3 nin_2_3 vssa dummy_load_cell_v2
+XDM36 nip_2_3 nin_2_3 vssa dummy_load_cell_v2
+XDM37 nip_2_3 nin_2_3 vssa dummy_load_cell_v2
+XDM38 nip_3_1 nin_3_1 vssa dummy_load_cell_v2
+XDM39 nip_3_1 nin_3_1 vssa dummy_load_cell_v2
+XDM40 nip_3_1 nin_3_1 vssa dummy_load_cell_v2
+XDM41 nip_3_2 nin_3_2 vssa dummy_load_cell_v2
+XDM42 nip_3_2 nin_3_2 vssa dummy_load_cell_v2
+XDM43 nip_3_2 nin_3_2 vssa dummy_load_cell_v2
+XXREF ref_ip ref_in ref_qp_mon ref_qn_mon vbias vssa ref_qp_mon ref_qn_mon vssa vdda vdda vssa mim_ring_osc4
+XXTRIMI ref_ip ref_in cfg_84 cfg_85 cfg_86 cfg_87 vssa ref_trim_bank
+XXTRIMQ ref_qp_mon ref_qn_mon cfg_84 cfg_85 cfg_86 cfg_87 vssa ref_trim_bank
+XXDET ref_ip ref_in ref_qp_mon ref_qn_mon shil_en vbias shil_mon vdda vssa ps_det2f
+XXDFF0 mon_p mon_n sample_clk vbias ro_d0 nc_qn_0 vddd vssd phase_sense_dff_v2
+XXDFF1 qp_1 qn_1 sample_clk vbias ro_d1 nc_qn_1 vddd vssd phase_sense_dff_v2
+XXDFF2 qp_2 qn_2 sample_clk vbias ro_d2 nc_qn_2 vddd vssd phase_sense_dff_v2
+XXDFF3 qp_3 qn_3 sample_clk vbias ro_d3 nc_qn_3 vddd vssd phase_sense_dff_v2
+XXDFF4 qp_4 qn_4 sample_clk vbias ro_d4 nc_qn_4 vddd vssd phase_sense_dff_v2
+XXDFF5 qp_5 qn_5 sample_clk vbias ro_d5 nc_qn_5 vddd vssd phase_sense_dff_v2
+XXDFF6 qp_6 qn_6 sample_clk vbias ro_d6 nc_qn_6 vddd vssd phase_sense_dff_v2
+XXDFF7 qp_7 qn_7 sample_clk vbias ro_d7 nc_qn_7 vddd vssd phase_sense_dff_v2
+XXDFF8 qp_8 qn_8 sample_clk vbias ro_d8 nc_qn_8 vddd vssd phase_sense_dff_v2
+XXDFF9 qp_9 qn_9 sample_clk vbias ro_d9 nc_qn_9 vddd vssd phase_sense_dff_v2
+XXDFF10 qp_10 qn_10 sample_clk vbias ro_d10 nc_qn_10 vddd vssd phase_sense_dff_v2
+XXDFF11 qp_11 qn_11 sample_clk vbias ro_d11 nc_qn_11 vddd vssd phase_sense_dff_v2
+XXDFF12 qp_12 qn_12 sample_clk vbias ro_d12 nc_qn_12 vddd vssd phase_sense_dff_v2
+XXDFF13 qp_13 qn_13 sample_clk vbias ro_d13 nc_qn_13 vddd vssd phase_sense_dff_v2
+XXDFF14 qp_14 qn_14 sample_clk vbias ro_d14 nc_qn_14 vddd vssd phase_sense_dff_v2
+XXDFF15 qp_15 qn_15 sample_clk vbias ro_d15 nc_qn_15 vddd vssd phase_sense_dff_v2
+XXRO ro_d0 ro_d1 ro_d2 ro_d3 ro_d4 ro_d5 ro_d6 ro_d7 ro_d8 ro_d9 ro_d10 ro_d11 ro_d12 ro_d13 ro_d14 ro_d15 vssd ro_sout sclk sclkb_int par_load spi_rst_n vddd vssd readout_sr_16b_v2
+XXCLKI sclk sclkb_int vddd vssd clk_inv_cell
+XXMISO cs_n spi_miso ro_sout miso vddd vssd miso_mux_cell
+XXSPI sclk mosi spi_miso cs_n spi_rst_n vddd vssd cfg_0 cfg_1 cfg_2 cfg_3 cfg_4 cfg_5 cfg_6 cfg_7 cfg_8 cfg_9 cfg_10 cfg_11 cfg_12 cfg_13 cfg_14 cfg_15 cfg_16 cfg_17 cfg_18 cfg_19 cfg_20 cfg_21 cfg_22 cfg_23 cfg_24 cfg_25 cfg_26 cfg_27 cfg_28 cfg_29 cfg_30 cfg_31 cfg_32 cfg_33 cfg_34 cfg_35 cfg_36 cfg_37 cfg_38 cfg_39 cfg_40 cfg_41 cfg_42 cfg_43 cfg_44 cfg_45 cfg_46 cfg_47 cfg_48 cfg_49 cfg_50 cfg_51 cfg_52 cfg_53 cfg_54 cfg_55 cfg_56 cfg_57 cfg_58 cfg_59 cfg_60 cfg_61 cfg_62 cfg_63 cfg_64 cfg_65 cfg_66 cfg_67 cfg_68 cfg_69 cfg_70 cfg_71 cfg_72 cfg_73 cfg_74 cfg_75 cfg_76 cfg_77 cfg_78 cfg_79 cfg_80 cfg_81 cfg_82 cfg_83 cfg_84 cfg_85 cfg_86 cfg_87 cfg_88 cfg_89 cfg_90 cfg_91 cfg_92 cfg_93 cfg_94 cfg_95 cfg_96 cfg_97 cfg_98 cfg_99 cfg_100 cfg_101 cfg_102 cfg_103 cfg_104 cfg_105 cfg_106 cfg_107 cfg_108 cfg_109 cfg_110 cfg_111 spi_config_112b_v2
+.ends kuramoto_chip4x4_top

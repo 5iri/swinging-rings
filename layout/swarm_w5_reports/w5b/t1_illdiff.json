@@ -1,0 +1,22 @@
+{
+ "TT_27C_ill_diff": {
+  "port_uA": 13.87,
+  "vk_uA": 4.25,
+  "wall_s": 10.4
+ },
+ "FF_-40C_ill_diff": {
+  "port_uA": 13.5,
+  "vk_uA": 6.11,
+  "wall_s": 10.0
+ },
+ "SS_85C_ill_diff": {
+  "port_uA": 12.28,
+  "vk_uA": 2.68,
+  "wall_s": 9.8
+ },
+ "FF_85C_ill_diff": {
+  "port_uA": 19.18,
+  "vk_uA": 9.93,
+  "wall_s": 10.2
+ }
+}

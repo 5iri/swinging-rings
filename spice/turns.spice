@@ -1,0 +1,47 @@
+* A NOR gate and a rising-edge flip-flop with asynchronous master and slave reset.
+.subckt nr a b y vp vn
+Xn y a vn vn sky130_fd_pr__nfet_01v8 w=0.42 l=0.15
+Xm y b vn vn sky130_fd_pr__nfet_01v8 w=0.42 l=0.15
+Xp y a mid vp sky130_fd_pr__pfet_01v8 w=1.68 l=0.15
+Xq mid b vp vp sky130_fd_pr__pfet_01v8 w=1.68 l=0.15
+.ends
+
+.subckt clear_dff d clk rst q vp vn
+Xclk clk cb vp vn phase_inv
+Xmin d m cb clk vp vn phase_tg
+Xmi m mb vp vn phase_inv
+Xmo mb rst mt vp vn nr
+Xmfb mt m clk cb vp vn phase_tg
+Xsin mt s clk cb vp vn phase_tg
+Xsi s sb vp vn phase_inv
+Xso sb rst q vp vn nr
+Xsfb q s cb clk vp vn phase_tg
+.ends
+
+* Remember whether this input ever rose in one position of the interleaved sequence.
+.subckt seen d clk clear q dd ss
+Xor d q unseen dd ss nr
+Xinv unseen next dd ss phase_inv
+Xbit next clk clear q dd ss clear_dff
+.ends seen
+
+* A and B should each occupy exactly one of the two positions (odd or even).
+* Two toggles give the parity of the total edge count without a shared clock.
+.subckt turns a b clear q dd ss
+Xta na a clear ta dd ss clear_dff
+Xtb nb b clear tb dd ss clear_dff
+Xna ta na dd ss phase_inv
+Xnb tb nb dd ss phase_inv
+Xxor ta na tb odd dd ss phase_mux
+Xeven odd even dd ss phase_inv
+Xa0 even a clear a0 dd ss seen
+Xa1 odd a clear a1 dd ss seen
+Xb0 even b clear b0 dd ss seen
+Xb1 odd b clear b1 dd ss seen
+* Each source must have been seen, and cannot have occupied both positions.
+XinvA a1 an dd ss phase_inv
+XinvB b1 bn dd ss phase_inv
+XeqA an a1 a0 badA dd ss phase_mux
+XeqB bn b1 b0 badB dd ss phase_mux
+Xans badA badB q dd ss nr
+.ends turns

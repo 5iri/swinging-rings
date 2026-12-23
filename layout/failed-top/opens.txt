@@ -1,0 +1,1 @@
+REF_QP nin_3_2 nip_3_2 ref_in ref_ip rst rstb sclk shil_en vdda vk vssa
